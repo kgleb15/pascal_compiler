@@ -1,6 +1,7 @@
 #ifndef PASCAL_COMPILER_DATATYPE_H
 #define PASCAL_COMPILER_DATATYPE_H
 #include <string>
+#include <vector>
 
 
 enum DataTypeKind {
@@ -16,12 +17,20 @@ enum DataTypeKind {
     ENUM_DT_NIL,
 };
 
+struct ArrayRange {
+    bool isDynamic = false;
+    int low = 0;
+    int high = -1;
+};
+
 // Тип значения выражения/переменной
 class DataType {
 public:
     DataTypeKind kind = ENUM_DT_UNKNOWN;
     std::string name;   // Имя перечисления, классса
     int dimension = 0;  // Число измерений массива
+
+    std::vector<ArrayRange> ranges; // Границы по измерениям
 
     DataType() {}
     DataType(DataTypeKind kind, const std::string& name = "", int dimension = 0) {
