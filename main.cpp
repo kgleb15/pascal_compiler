@@ -5,6 +5,7 @@
 #include "core/Console.h"
 #include "parser.hpp"
 #include "ast/DotPrinter.h"
+#include "semantic/SemanticAnalyzer.h"
 
 static yyFlexLexer *g_lexer = nullptr;
 extern ProgramNode* programRoot;
@@ -29,6 +30,13 @@ int main(int argc, char **argv) {
 
     // yydebug = 1; // включение трассы отладки
     yyparse();   // вызов парсера
+    Console::PrintErrors();
+    if (Console::HasErrors()) {
+        return 1;
+    }
+
+    // Семантический анализ
+    SemanticAnalyzer::Analyze(programRoot);
     Console::PrintErrors();
     if (Console::HasErrors()) {
         return 1;
