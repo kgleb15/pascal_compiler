@@ -1,11 +1,6 @@
-%locations
-	/* Подробные сообщения об ошибках: bison перечисляет ожидаемые токены */
-%define parse.error verbose
-%define parse.trace
-
-
 %code requires {
     #include <string>
+    #include <cstdio>
     #include "ast/ExprNode.h"
     #include "ast/StmtNode.h"
     #include "ast/TypeNode.h"
@@ -15,23 +10,18 @@
     #include "ast/BlockNode.h"
     #include "ast/ProgramNode.h"
     #include "core/Console.h"
-
-    void yyerror(const char *msg);
 }
-
-%{
-    #include <cstdio>
-
-    extern int yylex(void);
-%}
 
 %code {
+    extern int yylex(void);
+    void yyerror(const char *msg);
     ProgramNode* programRoot = nullptr;
-
-    void yyerror(const char *msg) {
-        Console::Error(yylloc.first_line, yylloc.first_column, msg);
-    }
 }
+
+%locations
+	/* Подробные сообщения об ошибках: bison перечисляет ожидаемые токены */
+%define parse.error verbose
+%define parse.trace
 
 %union {
     long long       LiterIntUnion;
@@ -436,3 +426,7 @@ expr_list_e : %empty { $$ = ExprNode::CreateEmptyExprList(); }
             ;
 
 %%
+
+void yyerror(const char *msg) {
+    Console::Error(yylloc.first_line, yylloc.first_column, msg);
+}
