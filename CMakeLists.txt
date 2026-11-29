@@ -59,6 +59,8 @@ add_executable(pascal_compiler
         ast/DotPrinter.cpp
         ast/DotPrinter.h
         semantic/DataType.h
+        semantic/SemanticAnalyzer.cpp
+        semantic/SemanticAnalyzer.h
 )
 
 target_include_directories(pascal_compiler PRIVATE
