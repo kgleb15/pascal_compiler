@@ -58,6 +58,7 @@ add_executable(pascal_compiler
         ast/ProgramNode.cpp
         ast/DotPrinter.cpp
         ast/DotPrinter.h
+        semantic/DataType.h
 )
 
 target_include_directories(pascal_compiler PRIVATE
