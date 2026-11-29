@@ -49,6 +49,22 @@ public:
         return kind != other.kind || name != other.name || dimension != other.dimension;
     }
 
+
+    bool IsArray() const {
+        return dimension > 0;
+    }
+
+    bool IsUnknown() const {
+        return kind == ENUM_DT_UNKNOWN;
+    }
+
+    bool IsNumeric() const {
+        return !IsArray() && (kind == ENUM_DT_INTEGER || kind == ENUM_DT_REAL);
+    }
+
+    bool IsOrdinal() const {
+        return !IsArray() && (kind == ENUM_DT_INTEGER || kind == ENUM_DT_CHAR || kind == ENUM_DT_BOOLEAN || kind == ENUM_DT_ENUM);
+    }
 };
 
 #endif //PASCAL_COMPILER_DATATYPE_H
