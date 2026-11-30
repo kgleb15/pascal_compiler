@@ -74,6 +74,26 @@ public:
     bool IsOrdinal() const {
         return !IsArray() && (kind == ENUM_DT_INTEGER || kind == ENUM_DT_CHAR || kind == ENUM_DT_BOOLEAN || kind == ENUM_DT_ENUM);
     }
+
+    std::string ToString() const {
+        std::string result;
+        switch (kind) {
+            case ENUM_DT_UNKNOWN: result = "<unknown>"; break;
+            case ENUM_DT_VOID: result = "void"; break;
+            case ENUM_DT_INTEGER: result = "integer"; break;
+            case ENUM_DT_REAL: result = "real"; break;
+            case ENUM_DT_BOOLEAN: result = "boolean"; break;
+            case ENUM_DT_CHAR: result = "char"; break;
+            case ENUM_DT_STRING:result = "string"; break;
+            case ENUM_DT_NIL: result = "nil"; break;
+            case ENUM_DT_ENUM: result = name; break;
+            case ENUM_DT_CLASS: result = name; break;
+        }
+        for (int i = 0; i < dimension; i++) { // Вывод массивов
+            result = "array of " + result;
+        }
+        return result;
+    }
 };
 
 #endif //PASCAL_COMPILER_DATATYPE_H
