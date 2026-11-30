@@ -20,11 +20,13 @@ void SemanticAnalyzer::TransformTree(ProgramNode* root) {
 }
 
 void SemanticAnalyzer::TransformBlock(BlockNode* block) {
+    if (!block) return;
     TransformDecl(block->declarations);
     TransformStmt(block->body);
 }
 
 void SemanticAnalyzer::TransformDecl(DeclNode* decl) {
+    if (!decl) return;
     for (int i =0; i < decl->items.size(); i++) { // Ищем тела подпрограмм
         TransformDecl(decl->items[i]);
     }
@@ -35,6 +37,7 @@ void SemanticAnalyzer::TransformDecl(DeclNode* decl) {
 }
 
 void SemanticAnalyzer::TransformStmt(StmtNode* stmt) {
+    if (!stmt) return;
     // В начале обрабатываем потомков
     // Выражения
     TransformExpr(stmt->target);
@@ -69,6 +72,7 @@ void SemanticAnalyzer::TransformStmt(StmtNode* stmt) {
 }
 
 void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
+    if (!expr) return;
     TransformExpr(expr->leftOperand);
     TransformExpr(expr->rightOperand);
     TransformExpr(expr->operand);
