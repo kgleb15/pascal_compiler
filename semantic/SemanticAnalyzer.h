@@ -13,12 +13,15 @@ public:
 
 private:
     static void TransformTree(ProgramNode* root);   // Первый проход: преобразования, не требующие знания типов
-
     // Преобразования первого прохода
     static void TransformBlock(BlockNode* block);
     static void TransformDecl(DeclNode* decl);
     static void TransformStmt(StmtNode* stmt);
     static void TransformExpr(ExprNode* expr);
+
+    // Второй проход: имена классов
+    static void RegisterClassNames(ProgramNode* root);
+    static void RegisterClassName(DeclNode* typeDecl);
 
 };
 

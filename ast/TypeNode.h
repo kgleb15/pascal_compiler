@@ -20,6 +20,7 @@ class DeclNode;
 
 class TypeNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     TypeNodeType nodeType;

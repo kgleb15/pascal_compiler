@@ -6,10 +6,15 @@
 #include "ast/SubroutineNode.h"
 #include "ast/StmtNode.h"
 #include "ast/ExprNode.h"
+#include "semantic/SymbolTable.h"
+#include "ast/TypeNode.h"
 
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
     TransformTree(root);
+    if (Console::HasErrors()) return;
+
+    RegisterClassNames(root);
     if (Console::HasErrors()) return;
 
     // ...
@@ -94,4 +99,30 @@ void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
         expr->arrayBase = base; // Итоговая база текущего узла
         expr->arguments = {expr->arguments[expr->arguments.size() - 1]}; // Оставляем только последний индекс
     }
+}
+
+// Проходим по секциям type и запоминаем классы
+void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
+    DeclNode* decls = root->block->declarations;
+    if (!decls) return;
+
+    for (int i=0; i < decls->items.size(); i++) {
+        DeclNode* section = decls->items[i];
+        if (section->nodeType == ENUM_DECL_TYPE_SECTION) {
+            for (int j = 0; j < section->items.size(); j++) {
+                RegisterClassName(section->items[j]);
+            }
+        }
+    }
+
+    // класс объявили через forward, а потом не определили
+
+    for (auto it = SymbolTable::classes.begin(); it != SymbolTable::classes.end(); ++it) {
+        if (!it->second.isDefined) {
+            Console::Error(0, "Класс '" + it->first + "' объявлен, но не определен");
+        }
+    }
+}
+
+void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
 }
