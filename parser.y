@@ -245,7 +245,7 @@ init_value : expr { $$ = $1; } /* Начальное значение. Вклю�
 /* Классы */
 class_type : CLASS { $$ = TypeNode::CreateForwardClassType(""); } /* forward объявление */
            | CLASS END { $$ = TypeNode::CreateClassType("", nullptr); }
-           | CLASS '(' ID ')' { $$ = TypeNode::CreateForwardClassType(*$3); } /* Наследование */
+           | CLASS '(' ID ')' { $$ = TypeNode::CreateClassType(*$3, nullptr); } /* Наследование */
            | CLASS '(' ID ')' END { $$ = TypeNode::CreateClassType(*$3, nullptr); }
            | CLASS '(' ID ')' component_list END { $$ = TypeNode::CreateClassType(*$3, $5); }
            | CLASS component_list END { $$ = TypeNode::CreateClassType("", $2); }
