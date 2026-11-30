@@ -43,6 +43,7 @@ enum ExprNodeType {
 
 class ExprNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     ExprNodeType nodeType;

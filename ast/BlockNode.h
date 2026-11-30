@@ -6,6 +6,7 @@ class DeclNode;
 
 class BlockNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     DeclNode* declarations = nullptr; // Список разделов объявлений

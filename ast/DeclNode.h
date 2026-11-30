@@ -27,6 +27,7 @@ class BlockNode;
 
 class DeclNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     DeclNodeType nodeType;

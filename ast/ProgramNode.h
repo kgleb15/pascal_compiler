@@ -6,6 +6,7 @@
 
 class ProgramNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     std::string name;   // Имя программы

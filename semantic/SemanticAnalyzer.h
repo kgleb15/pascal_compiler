@@ -2,6 +2,10 @@
 #define PASCAL_COMPILER_SEMANTICANALYZER_H
 
 class ProgramNode;
+class BlockNode;
+class DeclNode;
+class StmtNode;
+class ExprNode;
 
 class SemanticAnalyzer {
 public:
@@ -9,7 +13,12 @@ public:
 
 private:
     static void TransformTree(ProgramNode* root);   // Первый проход: преобразования, не требующие знания типов
-    // static void CollectTypes(ProgramNode* root);
+
+    // Преобразования первого прохода
+    static void TransformBlock(BlockNode* block);
+    static void TransformDecl(DeclNode* decl);
+    static void TransformStmt(StmtNode* stmt);
+    static void TransformExpr(ExprNode* expr);
 
 };
 

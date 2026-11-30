@@ -23,6 +23,7 @@ enum StmtNodeType {
 
 class StmtNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     StmtNodeType nodeType;

@@ -19,6 +19,7 @@ class DeclNode;
 
 class SubroutineNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     SubroutineNodeType nodeType;

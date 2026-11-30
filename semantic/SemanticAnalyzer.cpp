@@ -1,5 +1,11 @@
 #include "SemanticAnalyzer.h"
 #include "core/Console.h"
+#include "ast/ProgramNode.h"
+#include "ast/BlockNode.h"
+#include "ast/DeclNode.h"
+#include "ast/SubroutineNode.h"
+#include "ast/StmtNode.h"
+#include "ast/ExprNode.h"
 
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
@@ -9,4 +15,69 @@ void SemanticAnalyzer::Analyze(ProgramNode* root) {
     // ...
 }
 
-void SemanticAnalyzer::TransformTree(ProgramNode* root) {}
+void SemanticAnalyzer::TransformTree(ProgramNode* root) {
+    TransformBlock(root->block);
+}
+
+void SemanticAnalyzer::TransformBlock(BlockNode* block) {
+    TransformDecl(block->declarations);
+    TransformStmt(block->body);
+}
+
+void SemanticAnalyzer::TransformDecl(DeclNode* decl) {
+    for (int i =0; i < decl->items.size(); i++) { // Ищем тела подпрограмм
+        TransformDecl(decl->items[i]);
+    }
+
+    if (decl->subroutine) {
+        TransformBlock(decl->subroutine->body);
+    }
+}
+
+void SemanticAnalyzer::TransformStmt(StmtNode* stmt) {
+    // В начале обрабатываем потомков
+    // Выражения
+    TransformExpr(stmt->target);
+    TransformExpr(stmt->value);
+    TransformExpr(stmt->callExpr);
+    TransformExpr(stmt->startExpr);
+    TransformExpr(stmt->endExpr);
+    TransformExpr(stmt->collection);
+    TransformExpr(stmt->condition);
+
+    // Stmt
+    for (int i =0; i< stmt->stmtList.size(); i++) {
+        TransformStmt(stmt->stmtList[i]);
+    }
+    TransformStmt(stmt->loopBody);
+    TransformStmt(stmt->thenBranch);
+    TransformStmt(stmt->elseBranch);
+
+    // Обработка составного присваивания
+    ExprNodeType opType;
+    switch (stmt->nodeType) {
+        case ENUM_STMT_ADD_ASSIGN: opType = ENUM_EXPR_ADD; break;
+        case ENUM_STMT_SUB_ASSIGN: opType = ENUM_EXPR_SUB; break;
+        case ENUM_STMT_MUL_ASSIGN: opType = ENUM_EXPR_MUL; break;
+        case ENUM_STMT_DIV_ASSIGN: opType = ENUM_EXPR_DIVIDE; break;
+        default: return;
+    }
+    // Создаем новый узел  в зависимости от типа
+    stmt->value = ExprNode::CreateBinaryNode(opType, stmt->target->Clone(), stmt->value);
+
+    stmt->nodeType = ENUM_STMT_ASSIGN; // Делаем обычным присваиванием
+}
+
+void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
+    TransformExpr(expr->leftOperand);
+    TransformExpr(expr->rightOperand);
+    TransformExpr(expr->operand);
+    TransformExpr(expr->object);
+    TransformExpr(expr->arrayBase);
+    for (int i=0; i<expr->arguments.size(); i++) {
+        TransformExpr(expr->arguments[i]);
+    }
+    for (int i=0; i<expr->list_elements.size(); i++) {
+        TransformExpr(expr->list_elements[i]);
+    }
+}
