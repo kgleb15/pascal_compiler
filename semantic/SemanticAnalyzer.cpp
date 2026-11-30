@@ -80,4 +80,14 @@ void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
     for (int i=0; i<expr->list_elements.size(); i++) {
         TransformExpr(expr->list_elements[i]);
     }
+
+    // Преобразование индексов массива, которые изначально в плоском виде
+    if (expr->nodeType == ENUM_EXPR_INDEX && expr->arguments.size() > 1) {
+        ExprNode* base = expr->arrayBase;
+        for (int i = 0; i + 1 < expr->arguments.size(); i++) {
+            base = ExprNode::CreateIndexNode(base, {expr->arguments[i]}); // оборачиваем базу в новый INDEX
+        }
+        expr->arrayBase = base; // Итоговая база текущего узла
+        expr->arguments = {expr->arguments[expr->arguments.size() - 1]}; // Оставляем только последний индекс
+    }
 }
