@@ -101,6 +101,7 @@ void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
     }
 }
 
+
 // Проходим по секциям type и запоминаем классы
 void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
     DeclNode* decls = root->block->declarations;
@@ -125,4 +126,29 @@ void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
 }
 
 void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
+    TypeNode* type = typeDecl->declType;
+    if (type->nodeType != ENUM_TYPE_CLASS && type->nodeType != ENUM_TYPE_CLASS_FORWARD) {
+        return; // TODO:
+    }
+
+    bool isForward = (type->nodeType == ENUM_TYPE_CLASS_FORWARD);
+
+    auto found = SymbolTable::classes.find(typeDecl->name);
+    if (found == SymbolTable::classes.end()) { // имя встретилось впервые
+        ClassInfo info;
+        info.name = typeDecl->name;
+        info.parentName = type->parentName;
+        info.isDefined = !isForward;
+        SymbolTable::classes[typeDecl->name] = info;
+        return;
+    }
+
+    // Имя уже есть допустимо только для forward
+    if (!found->second.isDefined && !isForward) {
+        found->second.parentName = type->parentName;
+        found->second.isDefined = true;
+        return;
+    }
+
+    Console::Error(0, "Класс '" + typeDecl->name + "' объявлен повторно");
 }
