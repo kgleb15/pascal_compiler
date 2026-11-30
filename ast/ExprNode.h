@@ -67,6 +67,8 @@ protected:
     }
 
 public:
+    ExprNode* Clone() const;
+
     static ExprNode* CreateIntNode(long long intValue);
     static ExprNode* CreateRealNode(double realValue);
     static ExprNode* CreateStringNode(const std::string& stringValue);

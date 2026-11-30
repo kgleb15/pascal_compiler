@@ -125,3 +125,18 @@ ExprNode* ExprNode::CreateArrayInitNode(ExprNode* first, ExprNode* restList) {
     }
     return result;
 }
+
+ExprNode* ExprNode::Clone() const {
+    ExprNode* copy = new ExprNode(*this);
+    copy->id = NextNodeId();
+    if (leftOperand) copy->leftOperand = leftOperand->Clone();
+    if (rightOperand) copy->rightOperand = rightOperand->Clone();
+    if (operand) copy->operand = operand->Clone();
+    if (object) copy->object = object->Clone();
+    if (arrayBase) copy->arrayBase = arrayBase->Clone();
+    for (int i = 0; i < copy->arguments.size(); i++)
+        copy->arguments[i] = copy->arguments[i]->Clone();
+    for (int i=0; i<copy->list_elements.size(); i++)
+        copy->list_elements[i] = copy->list_elements[i]->Clone();
+    return copy;
+}
