@@ -3,6 +3,7 @@
 
 #include <map>
 #include <string>
+#include "DataType.h"
 
 // Информация о классе
 struct ClassInfo {
@@ -14,6 +15,14 @@ struct ClassInfo {
 class SymbolTable {
 public:
     static std::map<std::string, ClassInfo> classes;
+    static std::map<std::string, DataType> types; // Все известные имена типов
+
+    static void RegisterBuiltinTypes() {
+        types["integer"] = DataType::Integer();
+        types["real"] = DataType::Real();
+        types["char"] = DataType::Char();
+        types["boolean"] = DataType::Boolean();
+    }
 };
 
 
