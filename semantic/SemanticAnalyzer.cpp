@@ -188,17 +188,24 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
 
     // Если тип указан явно
     TypeNode* declType = constDecl->declType;
-    if (declType != nullptr && declType->nodeType == ENUM_TYPE_NAME) {
-        auto found = SemanticTables::types.find(declType->name);
-        if (found == SemanticTables::types.end()) {
-            Console::Error(0, "Неизвестный тип '" + declType->name + "'");
-            return;
+    if (declType != nullptr && (declType->nodeType == ENUM_TYPE_NAME || declType->nodeType == ENUM_TYPE_STRING)) {
+        DataType declared;
+        if (declType->nodeType == ENUM_TYPE_STRING) {
+            declared = DataType::String();
+        } else {
+            auto found = SemanticTables::types.find(declType->name);
+            if (found == SemanticTables::types.end()) {
+                Console::Error(0, "Неизвестный тип '" + declType->name + "'");
+                return;
+            }
+            declared = found->second;
         }
-        DataType declared = found->second;
 
         if (declared.kind == ENUM_DT_REAL && value.type.kind == ENUM_DT_INTEGER) {
             value.type = DataType::Real(); // целое становится вещественным
             value.realValue = (double)value.intValue;
+        } else if (declared.kind == ENUM_DT_STRING && value.type.kind == ENUM_DT_CHAR) {
+            value.type = DataType::String(); // присваиваемый char считаем строкой
         } else if (declared != value.type) {
             Console::Error(0, "Тип значения не подходит к типу константы '" + constDecl->name + "'");
             return;
