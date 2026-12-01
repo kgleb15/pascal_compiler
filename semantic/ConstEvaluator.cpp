@@ -17,9 +17,12 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
         case ENUM_EXPR_ADD:
         case ENUM_EXPR_SUB:
         case ENUM_EXPR_MUL:
+        case ENUM_EXPR_DIVIDE:
+        case ENUM_EXPR_DIV:
+        case ENUM_EXPR_MOD:
             return EvaluateBinary(expr, result);
         default:
-            Console::Error(0, "Выражение не константа"); // TODO:
+            Console::Error(0, "Выражение не константа");
             return false;
     }
 }
@@ -46,12 +49,34 @@ bool ConstEvaluator::EvaluateBinary(ExprNode* expr, ConstInfo& result) {
         return false;
     }
 
+    // Вещественное деление "/"
+    if (expr->nodeType == ENUM_EXPR_DIVIDE) {
+        // TODO: подумать над делением на ноль
+        result.type = DataType::Real();
+        result.realValue = AsReal(left) / AsReal(right);
+        return true;
+    }
+
+    // div, mod
+    if (expr->nodeType == ENUM_EXPR_DIV || expr->nodeType == ENUM_EXPR_MOD) {
+        if (left.type.kind != ENUM_DT_INTEGER || right.type.kind != ENUM_DT_INTEGER) {
+            Console::Error(0, "div и mod применимы только к целым числам");
+            return false;
+        }
+        // TODO: подумать над делением на ноль
+
+        result.type = DataType::Integer();
+        if (expr->nodeType == ENUM_EXPR_DIV) result.intValue = left.intValue / right.intValue;
+        else if (expr->nodeType == ENUM_EXPR_MOD) result.intValue = left.intValue % right.intValue;
+        return true;
+    }
+
     // Оба операнда целые числа
     if (left.type.kind == ENUM_DT_INTEGER && right.type.kind == ENUM_DT_INTEGER) {
         result.type = DataType::Integer();
         if (expr->nodeType == ENUM_EXPR_ADD) result.intValue = left.intValue + right.intValue;
-        if (expr->nodeType == ENUM_EXPR_SUB) result.intValue = left.intValue - right.intValue;
-        if (expr->nodeType == ENUM_EXPR_MUL) result.intValue = left.intValue * right.intValue;
+        else if (expr->nodeType == ENUM_EXPR_SUB) result.intValue = left.intValue - right.intValue;
+        else if (expr->nodeType == ENUM_EXPR_MUL) result.intValue = left.intValue * right.intValue;
         return true;
     }
 
