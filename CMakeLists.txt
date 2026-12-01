@@ -61,7 +61,7 @@ add_executable(pascal_compiler
         semantic/DataType.h
         semantic/SemanticAnalyzer.cpp
         semantic/SemanticAnalyzer.h
-        semantic/SymbolTable.h
+        semantic/SemanticTables.h
 )
 
 target_include_directories(pascal_compiler PRIVATE

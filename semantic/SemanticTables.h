@@ -34,7 +34,7 @@ struct ClassInfo {
     bool isDefined = false;   // false для forward объявлений
 };
 
-class SymbolTable {
+class SemanticTables {
 public:
     static std::map<std::string, ClassInfo> classes;
     static std::map<std::string, DataType> types; // Все известные имена типов

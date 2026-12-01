@@ -6,12 +6,12 @@
 #include "ast/SubroutineNode.h"
 #include "ast/StmtNode.h"
 #include "ast/ExprNode.h"
-#include "semantic/SymbolTable.h"
+#include "semantic/SemanticTables.h"
 #include "ast/TypeNode.h"
 
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
-    SymbolTable::RegisterBuiltinTypes();
+    SemanticTables::RegisterBuiltinTypes();
 
     TransformTree(root);
     if (Console::HasErrors()) return;
@@ -120,7 +120,7 @@ void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
 
     // класс объявили через forward, а потом не определили
 
-    for (auto it = SymbolTable::classes.begin(); it != SymbolTable::classes.end(); ++it) {
+    for (auto it = SemanticTables::classes.begin(); it != SemanticTables::classes.end(); ++it) {
         if (!it->second.isDefined) {
             Console::Error(0, "Класс '" + it->first + "' объявлен, но не определен");
         }
@@ -135,14 +135,14 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
 
     bool isForward = (type->nodeType == ENUM_TYPE_CLASS_FORWARD);
 
-    auto found = SymbolTable::classes.find(typeDecl->name);
-    if (found == SymbolTable::classes.end()) { // имя встретилось впервые
+    auto found = SemanticTables::classes.find(typeDecl->name);
+    if (found == SemanticTables::classes.end()) { // имя встретилось впервые
         ClassInfo info;
         info.name = typeDecl->name;
         info.parentName = type->parentName;
         info.isDefined = !isForward;
-        SymbolTable::classes[typeDecl->name] = info;
-        SymbolTable::types[typeDecl->name] = DataType::Class(typeDecl->name);
+        SemanticTables::classes[typeDecl->name] = info;
+        SemanticTables::types[typeDecl->name] = DataType::Class(typeDecl->name);
         return;
     }
 
