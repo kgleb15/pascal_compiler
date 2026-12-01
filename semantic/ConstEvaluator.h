@@ -11,6 +11,7 @@ public:
 private:
     static bool EvaluateId(ExprNode* expr, ConstInfo& result);
     static bool EvaluateBinary(ExprNode* expr, ConstInfo& result);
+    static bool EvaluateUnary(ExprNode* expr, ConstInfo& result);
     static double AsReal(const ConstInfo& value);
 };
 

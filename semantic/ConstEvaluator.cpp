@@ -21,6 +21,9 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
         case ENUM_EXPR_DIV:
         case ENUM_EXPR_MOD:
             return EvaluateBinary(expr, result);
+        case ENUM_EXPR_UNARY_MINUS:
+        case ENUM_EXPR_UNARY_PLUS:
+            return EvaluateUnary(expr, result);
         default:
             Console::Error(0, "Выражение не константа");
             return false;
@@ -94,3 +97,25 @@ bool ConstEvaluator::EvaluateBinary(ExprNode* expr, ConstInfo& result) {
 double ConstEvaluator::AsReal(const ConstInfo& value) {
     return value.type.kind == ENUM_DT_REAL ? value.realValue : (double)value.intValue;
 }
+
+// Унарные + -
+bool ConstEvaluator::EvaluateUnary(ExprNode* expr, ConstInfo& result) {
+    ConstInfo operand;
+    if (!Evaluate(expr->operand, operand)) return false;
+
+    if (!operand.type.IsNumeric()) {
+        Console::Error(0, "Унарные + и - применимы только к числам");
+        return false;
+    }
+
+    result = operand;
+    if (expr->nodeType == ENUM_EXPR_UNARY_MINUS) {
+        if (operand.type.kind == ENUM_DT_INTEGER) {
+            result.intValue = -operand.intValue;
+        } else {
+            result.realValue = -operand.realValue;
+        }
+    }
+    return true;
+}
+
