@@ -24,6 +24,15 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
         case ENUM_EXPR_UNARY_MINUS:
         case ENUM_EXPR_UNARY_PLUS:
             return EvaluateUnary(expr, result);
+        case ENUM_EXPR_STRING:
+            if (expr->stringValue.size() == 1) { // TODO: пока считаем как char
+                result.type = DataType::Char();
+                result.charValue = expr->stringValue[0];
+            } else {
+                result.type = DataType::String();
+                result.stringValue = expr->stringValue;
+            }
+            return true;
         default:
             Console::Error(0, "Выражение не константа");
             return false;
