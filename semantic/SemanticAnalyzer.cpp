@@ -11,6 +11,8 @@
 
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
+    SymbolTable::RegisterBuiltinTypes();
+
     TransformTree(root);
     if (Console::HasErrors()) return;
 
@@ -140,6 +142,7 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
         info.parentName = type->parentName;
         info.isDefined = !isForward;
         SymbolTable::classes[typeDecl->name] = info;
+        SymbolTable::types[typeDecl->name] = DataType::Class(typeDecl->name);
         return;
     }
 
