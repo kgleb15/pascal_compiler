@@ -23,6 +23,10 @@ private:
     static void RegisterClassNames(ProgramNode* root);
     static void RegisterClassName(DeclNode* typeDecl);
 
+    // Третий проход: объявления верхнего уровня
+    static void DeclareGlobals(ProgramNode* root);
+    static void DeclareConstant(DeclNode* constDecl);
+
 };
 
 

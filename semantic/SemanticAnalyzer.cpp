@@ -8,6 +8,8 @@
 #include "ast/ExprNode.h"
 #include "semantic/SemanticTables.h"
 #include "ast/TypeNode.h"
+#include "semantic/ConstEvaluator.h"
+
 
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
@@ -19,6 +21,8 @@ void SemanticAnalyzer::Analyze(ProgramNode* root) {
     RegisterClassNames(root);
     if (Console::HasErrors()) return;
 
+    DeclareGlobals(root);
+    if (Console::HasErrors()) return;
     // ...
 }
 
@@ -154,4 +158,53 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
     }
 
     Console::Error(0, "Класс '" + typeDecl->name + "' объявлен повторно");
+}
+
+// Проход по объявлениям верхнего уровня
+void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
+    DeclNode* decls = root->block->declarations;
+    if (!decls) return;
+
+    for (int i = 0; i < decls->items.size(); i++) {
+        DeclNode* section = decls->items[i];
+        if (section->nodeType == ENUM_DECL_CONST_SECTION) {
+            for (int j = 0; j < section->items.size(); j++) {
+                DeclareConstant(section->items[j]);
+            }
+        }
+
+        // TODO: секции type и var
+    }
+}
+
+void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
+    if (SemanticTables::constants.count(constDecl->name) > 0) {
+        Console::Error(0, "Константа '" + constDecl->name + "' объявлена повторно");
+        return;
+    }
+
+    ConstInfo value;
+    if (!ConstEvaluator::Evaluate(constDecl->initValue, value)) return; // Вычисляем значение константы
+
+    // Если тип указан явно
+    TypeNode* declType = constDecl->declType;
+    if (declType != nullptr && declType->nodeType == ENUM_TYPE_NAME) {
+        auto found = SemanticTables::types.find(declType->name);
+        if (found == SemanticTables::types.end()) {
+            Console::Error(0, "Неизвестный тип '" + declType->name + "'");
+            return;
+        }
+        DataType declared = found->second;
+
+        if (declared.kind == ENUM_DT_REAL && value.type.kind == ENUM_DT_INTEGER) {
+            value.type = DataType::Real(); // целое становится вещественным
+            value.realValue = (double)value.intValue;
+        } else if (declared != value.type) {
+            Console::Error(0, "Тип значения не подходит к типу константы '" + constDecl->name + "'");
+            return;
+        }
+    }
+    // TODO: типизированные константы других видов
+
+    SemanticTables::constants[constDecl->name] = value;
 }
