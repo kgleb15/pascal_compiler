@@ -172,8 +172,12 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
                 DeclareConstant(section->items[j]);
             }
         }
-
-        // TODO: секции type и var
+        if (section->nodeType == ENUM_DECL_TYPE_SECTION) {
+            for (int j = 0; j < section->items.size(); j++) {
+                DeclareType(section->items[j]);
+            }
+        }
+        // TODO: секция var
     }
 }
 
@@ -214,4 +218,45 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
     // TODO: типизированные константы других видов
 
     SemanticTables::constants[constDecl->name] = value;
+}
+
+void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
+    TypeNode* type = typeDecl->declType;
+    if (type->nodeType == ENUM_TYPE_ENUM) {
+        DeclareEnum(typeDecl->name, type);
+    }
+    // TODO: ...........
+}
+
+void SemanticAnalyzer::DeclareEnum(const std::string& enumName, TypeNode* enumType) {
+    if (SemanticTables::types.count(enumName) > 0) {
+        Console::Error(0, "Тип '" + enumName + "' объявлен повторно");
+        return;
+    }
+    SemanticTables::types[enumName] = DataType::Enum(enumName);
+
+    int nextValue = 0; // номер, который получит следующий элемент
+    for (int i = 0; i < enumType->enumElements.size(); i++) {
+        TypeNode* element = enumType->enumElements[i];
+
+        if (element->enumElementNumber != nullptr) { // явно заданный номер
+            ConstInfo number;
+            if (!ConstEvaluator::Evaluate(element->enumElementNumber, number)) return;
+            if (number.type.kind != ENUM_DT_INTEGER) {
+                Console::Error(0, "Номер элемента '" + element->name + "' должен быть целым числом");
+                return;
+            }
+            nextValue = number.intValue;
+        }
+
+        if (SemanticTables::constants.count(element->name) > 0) {
+            Console::Error(0, "Идентификатор '" + element->name + "' уже объявлен");
+            return;
+        }
+        ConstInfo value;
+        value.type = DataType::Enum(enumName);
+        value.enumValue = nextValue;
+        SemanticTables::constants[element->name] = value;
+        nextValue++;
+    }
 }

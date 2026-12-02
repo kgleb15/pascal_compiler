@@ -33,6 +33,8 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
                 result.stringValue = expr->stringValue;
             }
             return true;
+        case ENUM_EXPR_MEMBER:
+            return EvaluateEnumElement(expr, result);
         default:
             Console::Error(0, "Выражение не константа");
             return false;
@@ -125,6 +127,24 @@ bool ConstEvaluator::EvaluateUnary(ExprNode* expr, ConstInfo& result) {
             result.realValue = -operand.realValue;
         }
     }
+    return true;
+}
+
+// Элементы перечисления с указанием типа
+bool ConstEvaluator::EvaluateEnumElement(ExprNode* expr, ConstInfo& result) {
+    if (expr->object->nodeType != ENUM_EXPR_ID) {
+        Console::Error(0, "Неккоректная запись member");
+        return false;
+    }
+    std::string enumName = expr->object->name; // Сохраняем название типа
+
+    // Элемент должен существовать и принадлежать именно этому перечислению
+    auto found = SemanticTables::constants.find(expr->name);
+    if (found == SemanticTables::constants.end() || found->second.type != DataType::Enum(enumName)) {
+        Console::Error(0, "'" + enumName + "' не содержит элемента '" + expr->name + "'");
+        return false;
+    }
+    result = found->second;
     return true;
 }
 

@@ -1,6 +1,8 @@
 #ifndef PASCAL_COMPILER_SEMANTICANALYZER_H
 #define PASCAL_COMPILER_SEMANTICANALYZER_H
+#include <string>
 
+class TypeNode;
 class ProgramNode;
 class BlockNode;
 class DeclNode;
@@ -26,6 +28,8 @@ private:
     // Третий проход: объявления верхнего уровня
     static void DeclareGlobals(ProgramNode* root);
     static void DeclareConstant(DeclNode* constDecl);
+    static void DeclareType(DeclNode* typeDecl);
+    static void DeclareEnum(const std::string& enumName, TypeNode* enumType);
 
 };
 
