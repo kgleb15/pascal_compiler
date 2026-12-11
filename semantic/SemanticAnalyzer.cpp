@@ -293,29 +293,33 @@ bool SemanticAnalyzer::ResolveType(TypeNode* type, DataType& result) {
         case ENUM_TYPE_STRING:
             result = DataType::String();
             return true;
-        case ENUM_TYPE_RANGE:
-            return ResolveRange(type, result);
+        case ENUM_TYPE_RANGE: {
+            long long low; long long high;
+            return ResolveRange(type, result, low, high);
+        }
         default:
             Console::Error(0, "тип не поддерживается");
             return false;
     }
 }
 
-bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& result) {
-    ConstInfo low;
-    ConstInfo high;
-    if (!ConstEvaluator::Evaluate(type->rangeLow, low)) return false;
-    if (!ConstEvaluator::Evaluate(type->rangeHigh, high)) return false;
+bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& indexType, long long& low, long long& high) {
+    ConstInfo lowValue;
+    ConstInfo highValue;
+    if (!ConstEvaluator::Evaluate(type->rangeLow, lowValue)) return false;
+    if (!ConstEvaluator::Evaluate(type->rangeHigh, highValue)) return false;
 
-    if (!low.type.IsOrdinal() || low.type != high.type) {
+    if (!lowValue.type.IsOrdinal() || lowValue.type != highValue.type) {
         Console::Error(0, "Границы диапазона должны быть порядковыми значениями одного типа");
         return false;
     }
-    if (low.GetOrdinal() > high.GetOrdinal()) {
+    if (lowValue.GetOrdinal() > highValue.GetOrdinal()) {
         Console::Error(0, "Нижняя граница диапазона больше верхней");
         return false;
     }
 
-    result = low.type; // тип диапазона это тип его границ
+    indexType = lowValue.type; // тип диапазона это тип его границ
+    low = lowValue.GetOrdinal(); // отдаем нижнюю границу как число
+    high = highValue.GetOrdinal(); // отдаем верхнюю границу как число
     return true;
 }
