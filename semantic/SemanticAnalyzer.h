@@ -37,6 +37,7 @@ private:
     // Определение типа по узлу дерева
     static bool ResolveType(TypeNode* type, DataType& result);
     static bool ResolveRange(TypeNode* type, DataType& indexType, long long& low, long long& high);
+    static bool ResolveArray(TypeNode* type, DataType& result);
 };
 
 

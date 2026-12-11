@@ -297,6 +297,8 @@ bool SemanticAnalyzer::ResolveType(TypeNode* type, DataType& result) {
             long long low; long long high;
             return ResolveRange(type, result, low, high);
         }
+        case ENUM_TYPE_ARRAY:
+            return ResolveArray(type, result);
         default:
             Console::Error(0, "тип не поддерживается");
             return false;
@@ -321,5 +323,33 @@ bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& indexType, long lo
     indexType = lowValue.type; // тип диапазона это тип его границ
     low = lowValue.GetOrdinal(); // отдаем нижнюю границу как число
     high = highValue.GetOrdinal(); // отдаем верхнюю границу как число
+    return true;
+}
+
+bool SemanticAnalyzer::ResolveArray(TypeNode* type, DataType& result) {
+    DataType element; // Тип элементов (может быть и вложенный массив)
+    if (!ResolveType(type->arrayElementType, element)) return false; // определяем тип элементов
+
+    std::vector<ArrayRange> ranges; // Измерения массива
+    for (int i = 0; i < type->arrayRanges.size(); i++) {
+        DataType indexType; // тип индекса этого измерения
+        long long low;
+        long long high;
+        if (!ResolveRange(type->arrayRanges[i], indexType, low, high)) return false; // вычисляем диапазон
+
+        ArrayRange range;
+        range.low = low;
+        range.high = high;
+        range.indexKind = indexType.kind;
+        range.indexName = indexType.name;
+        ranges.push_back(range);
+    }
+
+    // Итоговый тип
+    result = element;   // kind и name берем у элемента
+    result.dimension = element.dimension + ranges.size();
+    // дописываем в конец наших измерений измерения элемента
+    ranges.insert(ranges.end(), element.ranges.begin(), element.ranges.end());
+    result.ranges = ranges;
     return true;
 }
