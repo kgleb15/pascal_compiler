@@ -222,10 +222,28 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
 
 void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
     TypeNode* type = typeDecl->declType;
+
     if (type->nodeType == ENUM_TYPE_ENUM) {
         DeclareEnum(typeDecl->name, type);
+        return;
     }
-    // TODO: ...........
+
+    if (type->nodeType == ENUM_TYPE_CLASS || type->nodeType == ENUM_TYPE_CLASS_FORWARD) {
+        // классы уже зарегистрированы
+        return;
+    }
+    if (type->nodeType == ENUM_TYPE_ARRAY) {
+        return; // TODO: массивы
+    }
+
+    // Псевдоним или диапазон
+    if (SemanticTables::types.count(typeDecl->name) > 0) {
+        Console::Error(0, "Тип '" + typeDecl->name + "' объявлен повторно");
+        return;
+    }
+    DataType resolved;
+    if (!ResolveType(type, resolved)) return;
+    SemanticTables::types[typeDecl->name] = resolved;
 }
 
 void SemanticAnalyzer::DeclareEnum(const std::string& enumName, TypeNode* enumType) {
@@ -259,4 +277,42 @@ void SemanticAnalyzer::DeclareEnum(const std::string& enumName, TypeNode* enumTy
         SemanticTables::constants[element->name] = value;
         nextValue++;
     }
+}
+
+// Определяет тип по узлу дерева
+bool SemanticAnalyzer::ResolveType(TypeNode* type, DataType& result) {
+    switch (type->nodeType) {
+        case ENUM_TYPE_NAME: { // integer, название класса, ранее объявленный псевдоним...
+            auto found = SemanticTables::types.find(type->name);
+            if (found == SemanticTables::types.end()) {
+                Console::Error(0, "Неизвестный тип " + type->name);
+                return false;
+            }
+            result = found->second;
+            return true;
+        }
+        case ENUM_TYPE_STRING:
+            result = DataType::String();
+            return true;
+        case ENUM_TYPE_RANGE:
+            return ResolveRange(type, result);
+        default:
+            Console::Error(0, "тип не поддерживается");
+            return false;
+    }
+}
+
+bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& result) {
+    ConstInfo low;
+    ConstInfo high;
+    if (!ConstEvaluator::Evaluate(type->rangeLow, low)) return false;
+    if (!ConstEvaluator::Evaluate(type->rangeHigh, high)) return false;
+
+    if (!low.type.IsOrdinal() || low.type != high.type) {
+        Console::Error(0, "Границы диапазона должны быть порядковыми значениями одного типа");
+        return false;
+    }
+
+    result = low.type; // тип диапазона это тип его границ
+    return true;
 }

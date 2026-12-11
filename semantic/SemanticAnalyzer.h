@@ -1,6 +1,7 @@
 #ifndef PASCAL_COMPILER_SEMANTICANALYZER_H
 #define PASCAL_COMPILER_SEMANTICANALYZER_H
 #include <string>
+#include "DataType.h"
 
 class TypeNode;
 class ProgramNode;
@@ -31,6 +32,11 @@ private:
     static void DeclareType(DeclNode* typeDecl);
     static void DeclareEnum(const std::string& enumName, TypeNode* enumType);
 
+
+
+    // Определение типа по узлу дерева
+    static bool ResolveType(TypeNode* type, DataType& result);
+    static bool ResolveRange(TypeNode* type, DataType& result);
 };
 
 
