@@ -311,6 +311,10 @@ bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& result) {
         Console::Error(0, "Границы диапазона должны быть порядковыми значениями одного типа");
         return false;
     }
+    if (low.GetOrdinal() > high.GetOrdinal()) {
+        Console::Error(0, "Нижняя граница диапазона больше верхней");
+        return false;
+    }
 
     result = low.type; // тип диапазона это тип его границ
     return true;
