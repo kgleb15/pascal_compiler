@@ -213,7 +213,6 @@ array_bases : array_base { $$ = $1; }
             ;
 
 array_base : ARRAY '[' range_list ']' OF { $$ = $3; } /* скобки с диапазоном пустыми быть не могут */
-           | ARRAY OF { $$ = TypeNode::CreateDynamicArrayType(); } /* Динамические массивы */
            ;
 
 range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); }
@@ -323,7 +322,6 @@ const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateP
                 ;
 
 parameter_type : type_id { $$ = $1; }
-               | ARRAY OF type_id { $$ = TypeNode::SetArrayElementType(TypeNode::CreateDynamicArrayType(), $3); }
                ;
 
 type_id : ID { $$ = TypeNode::CreateNameType(*$1); }

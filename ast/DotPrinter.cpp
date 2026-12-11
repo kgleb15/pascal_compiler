@@ -259,7 +259,7 @@ int DotPrinter::PrintNode(TypeNode* t) {
             Link(t->id, t->enumElementNumber, "value");
             break;
         case ENUM_TYPE_ARRAY:
-            Node(t->id, t->arrayRanges.empty() ? "dynamic array" : "array", SHAPE_BOX, COLOR_TYPE);
+            Node(t->id, "array", SHAPE_BOX, COLOR_TYPE);
             LinkList(t->id, t->arrayRanges, "range");
             Link(t->id, t->arrayElementType, "element type");
             break;

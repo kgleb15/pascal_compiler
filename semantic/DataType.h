@@ -18,7 +18,6 @@ enum DataTypeKind {
 };
 
 struct ArrayRange {
-    bool isDynamic = false;
     int low = 0;
     int high = -1;
 };
