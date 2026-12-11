@@ -223,20 +223,23 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
 void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
     TypeNode* type = typeDecl->declType;
 
+    // Классы
+    if (type->nodeType == ENUM_TYPE_CLASS || type->nodeType == ENUM_TYPE_CLASS_FORWARD) {
+        return; // классы уже зарегистрированы
+    }
+
+    // Для всех остальных видов типов имя должно быть свободно
+    if (SemanticTables::types.count(typeDecl->name) > 0) {
+        Console::Error(0, "Тип '" + typeDecl->name + "' объявлен повторно");
+        return;
+    }
+
     if (type->nodeType == ENUM_TYPE_ENUM) {
         DeclareEnum(typeDecl->name, type);
         return;
     }
 
-    if (type->nodeType == ENUM_TYPE_CLASS || type->nodeType == ENUM_TYPE_CLASS_FORWARD) {
-        // классы уже зарегистрированы
-        return;
-    }
-    if (type->nodeType == ENUM_TYPE_ARRAY) {
-        return; // TODO: массивы
-    }
-
-    // Псевдоним или диапазон
+    // Псевдоним или диапазон или массив
     if (SemanticTables::types.count(typeDecl->name) > 0) {
         Console::Error(0, "Тип '" + typeDecl->name + "' объявлен повторно");
         return;
@@ -247,10 +250,6 @@ void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
 }
 
 void SemanticAnalyzer::DeclareEnum(const std::string& enumName, TypeNode* enumType) {
-    if (SemanticTables::types.count(enumName) > 0) {
-        Console::Error(0, "Тип '" + enumName + "' объявлен повторно");
-        return;
-    }
     SemanticTables::types[enumName] = DataType::Enum(enumName);
 
     int nextValue = 0; // номер, который получит следующий элемент
