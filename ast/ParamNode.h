@@ -18,6 +18,7 @@ class DeclNode;
 
 class ParamNode {
     friend class DotPrinter;
+    friend class SemanticAnalyzer;
 protected:
     int id;
     ParamNodeType nodeType;

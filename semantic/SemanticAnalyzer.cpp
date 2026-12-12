@@ -182,7 +182,16 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
                 DeclareVariable(section->items[j]);
             }
         }
-        // TODO
+        if (section->nodeType == ENUM_DECL_SUBROUTINE) {
+            DeclareSubroutine(section);
+        }
+    }
+
+    // проходимся по forward объявлениям без определений
+    for (auto it = SemanticTables::functions.begin(); it != SemanticTables::functions.end(); ++it) {
+        if (!it->second.hasBody) {
+            Console::Error(0, "Подпрограмма " + it->first + " объявлена как forward, но не определена");
+        }
     }
 }
 
@@ -378,4 +387,87 @@ void SemanticAnalyzer::DeclareVariable(DeclNode* varDecl) {
         info.type = type;
         SemanticTables::globals[name] = info;
     }
+}
+
+void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
+    SubroutineNode* sub = subDecl->subroutine;
+
+    if (sub->nameParts.size() > 1) return; // TODO: метод класса
+
+    // Проверяем, что это не конструктор или деструктор
+    if (sub->nodeType == ENUM_SUB_CONSTRUCTOR || sub->nodeType == ENUM_SUB_DESTRUCTOR) {
+        Console::Error(0, "Конструктор и деструктор бывают только у класса");
+        return;
+    }
+
+    FunctionInfo info;
+    info.name = sub->nameParts[0];
+    if (sub->body != nullptr) info.hasBody = sub->body;
+
+    // Тип результата
+    if (sub->nodeType == ENUM_SUB_FUNCTION) {
+        if (!ResolveType(sub->returnType, info.returnType)) return;
+    } else {
+        info.returnType = DataType::Void(); // у процедуры void
+    }
+
+    //if (!ReadParams(sub, info)) return;
+
+    auto found = SemanticTables::functions.find(info.name);
+    if (found == SemanticTables::functions.end()) { // имя встретилось впервые
+        if (SemanticTables::globals.count(info.name) > 0 || SemanticTables::constants.count(info.name) > 0 ||
+            SemanticTables::types.count(info.name) > 0) {
+                Console::Error(0, "Идентификатор " + info.name + " уже объявлен");
+                return;
+        }
+        SemanticTables::functions[info.name] = info;
+        return;
+    }
+
+    // Имя уже есть
+    FunctionInfo& previous = found->second;
+    if (previous.hasBody || !info.hasBody) { // Если до этого не был forward
+        Console::Error(0, "Подпрограмма '" + info.name + "' объявлена повторно");
+        return;
+    }
+    if (!previous.SameSignature(info)) { // Должна быть одинаковая сигнатура
+        Console::Error(0, "Заголовок '" + info.name + "' не совпадает с forward-объявлением");
+        return;
+    }
+    previous.hasBody = true;
+}
+
+// Читает параметры подпрограммы
+bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
+    for (int i = 0; i < sub->params.size(); i++) {
+        ParamNode* group = sub->params[i];
+
+        ParamInfo param;
+
+        // Определяем вид параметра
+        if (group->nodeType == ENUM_PARAM_VAR) param.mode = ENUM_PASS_VAR;
+        else if (group->nodeType == ENUM_PARAM_CONST) param.mode = ENUM_PASS_CONST;
+        else param.mode = ENUM_PASS_VALUE;
+
+        if (group->paramType == nullptr) {
+            Console::Error(0, "Параметр без типа не поддерживается");
+            return false;
+        }
+
+        // Определяем тип
+        if (!ResolveType(group->paramType, param.type)) return false;
+        param.defaultValue = group->defaultValue;
+
+        for (int j = 0; j < group->names.size(); j++) {
+            for (int k = 0; k < info.params.size(); k++) { // имя параметра не должно повторяться
+                if (info.params[k].name == group->names[j]) {
+                    Console::Error(0, "Параметр " + group->names[j] + " объявлен повторно");
+                    return false;
+                }
+            }
+            param.name = group->names[j];
+            info.params.push_back(param);
+        }
+    }
+    return true;
 }

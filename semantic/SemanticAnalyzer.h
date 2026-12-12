@@ -3,6 +3,8 @@
 #include <string>
 #include "DataType.h"
 
+class SubroutineNode;
+struct FunctionInfo;
 class TypeNode;
 class ProgramNode;
 class BlockNode;
@@ -32,6 +34,8 @@ private:
     static void DeclareType(DeclNode* typeDecl);
     static void DeclareEnum(const std::string& enumName, TypeNode* enumType);
     static void DeclareVariable(DeclNode* varDecl);
+    static void DeclareSubroutine(DeclNode* subDecl);
+    static bool ReadParams(SubroutineNode* sub, FunctionInfo& info);
 
 
 

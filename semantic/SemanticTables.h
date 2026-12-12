@@ -5,6 +5,8 @@
 #include <string>
 #include "DataType.h"
 
+class ExprNode;
+
 // Переменная
 struct VariableInfo {
     std::string name;
@@ -40,12 +42,47 @@ struct ClassInfo {
     bool isDefined = false;   // false для forward объявлений
 };
 
+// Способ передачи параметра
+enum PassMode {
+    ENUM_PASS_VALUE,    // по значению
+    ENUM_PASS_VAR,      // по ссылке
+    ENUM_PASS_CONST     // константный
+};
+
+// Один параметр
+struct ParamInfo {
+    std::string name;
+    DataType type;
+    PassMode mode = ENUM_PASS_VALUE;
+    ExprNode* defaultValue = nullptr; // значение по умолчанию - nullptr если не задано
+};
+
+// Подпрограмма
+struct FunctionInfo {
+    std::string name;
+    DataType returnType;    // voi у процедуры
+    std::vector<ParamInfo> params;
+    bool hasBody = false;   // тело уже встретилось
+
+    // Совпадают ли сигнатуры
+    bool SameSignature(const FunctionInfo& other) const {
+        if (returnType != other.returnType) return false;
+        if (params.size() != other.params.size()) return false;
+        for (int i = 0; i < params.size(); i++) {
+            if (params[i].type != other.params[i].type) return false;
+            if (params[i].mode != other.params[i].mode) return false;
+        }
+        return true;
+    }
+};
+
 class SemanticTables {
 public:
     static std::map<std::string, ClassInfo> classes;
     static std::map<std::string, DataType> types; // Все известные имена типов
     static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
     static std::map<std::string, VariableInfo> globals; // Глобальные переменные
+    static std::map<std::string, FunctionInfo> functions; // Глобальные  подпрограммы
 
     static void RegisterBuiltinTypes() {
         types["integer"] = DataType::Integer();
