@@ -31,6 +31,7 @@ private:
     static void DeclareConstant(DeclNode* constDecl);
     static void DeclareType(DeclNode* typeDecl);
     static void DeclareEnum(const std::string& enumName, TypeNode* enumType);
+    static void DeclareVariable(DeclNode* varDecl);
 
 
 

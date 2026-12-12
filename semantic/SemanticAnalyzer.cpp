@@ -177,7 +177,12 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
                 DeclareType(section->items[j]);
             }
         }
-        // TODO: секция var
+        if (section->nodeType == ENUM_DECL_VAR_SECTION) {
+            for (int j = 0; j < section->items.size(); j++) {
+                DeclareVariable(section->items[j]);
+            }
+        }
+        // TODO
     }
 }
 
@@ -352,4 +357,25 @@ bool SemanticAnalyzer::ResolveArray(TypeNode* type, DataType& result) {
     ranges.insert(ranges.end(), element.ranges.begin(), element.ranges.end());
     result.ranges = ranges;
     return true;
+}
+
+void SemanticAnalyzer::DeclareVariable(DeclNode* varDecl) {
+    DataType type;
+    if (!ResolveType(varDecl->declType, type)) return;
+
+    // Перебираем все имена в объявлении (через запятую)
+    for (int i = 0; i < varDecl->varNames.size(); i++) {
+        const std::string& name = varDecl->varNames[i];
+
+        // Имя не должно ни с чем совпадать
+        if (SemanticTables::globals.count(name) > 0 || SemanticTables::constants.count(name) > 0) {
+            Console::Error(0, "Идентификатор " + name + " уже объявлен");
+            return;
+        }
+        // Добавляем новое имя в список всех var
+        VariableInfo info;
+        info.name = name;
+        info.type = type;
+        SemanticTables::globals[name] = info;
+    }
 }

@@ -5,6 +5,12 @@
 #include <string>
 #include "DataType.h"
 
+// Переменная
+struct VariableInfo {
+    std::string name;
+    DataType type;
+};
+
 // Значение константы
 struct ConstInfo {
     DataType type;
@@ -39,6 +45,7 @@ public:
     static std::map<std::string, ClassInfo> classes;
     static std::map<std::string, DataType> types; // Все известные имена типов
     static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
+    static std::map<std::string, VariableInfo> globals; // Глобальные переменные
 
     static void RegisterBuiltinTypes() {
         types["integer"] = DataType::Integer();
