@@ -40,6 +40,7 @@ struct ClassInfo {
     std::string name;
     std::string parentName;   // родитель
     bool isDefined = false;   // false для forward объявлений
+    std::vector<VariableInfo> fields; // поля объявленные в классе
 };
 
 // Способ передачи параметра

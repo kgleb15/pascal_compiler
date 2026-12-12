@@ -238,8 +238,12 @@ void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
     TypeNode* type = typeDecl->declType;
 
     // Классы
-    if (type->nodeType == ENUM_TYPE_CLASS || type->nodeType == ENUM_TYPE_CLASS_FORWARD) {
-        return; // классы уже зарегистрированы
+    if (type->nodeType == ENUM_TYPE_CLASS_FORWARD) {
+        return; // имя уже зарегистрировано на предыдущем проходем (полей нет)
+    }
+    if (type->nodeType == ENUM_TYPE_CLASS) {
+        DeclareClassFields(typeDecl->name, type);
+        return;
     }
 
     // Для всех остальных видов типов имя должно быть свободно
@@ -470,4 +474,44 @@ bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
         }
     }
     return true;
+}
+
+// Разбирает тело класса
+void SemanticAnalyzer::DeclareClassFields(const std::string& className, TypeNode* classType) {
+    ClassInfo& classInfo = SemanticTables::classes[className]; // находим запись о классе
+
+    for (int i = 0; i < classType->members.size(); i++) {
+        DeclNode* member = classType->members[i];
+
+        if (member->nodeType == ENUM_DECL_FIELD) {
+            DeclareField(classInfo, member->fieldNames, member->declType);
+        } else if (member->nodeType == ENUM_DECL_VAR_SECTION) { // var секция (то же самое)
+            for (int j = 0; j < member->items.size(); j++) {
+                DeclareField(classInfo, member->items[j]->varNames, member->items[j]->declType);
+            }
+        } else if (member->nodeType == ENUM_DECL_CONST_SECTION || member->nodeType == ENUM_DECL_TYPE_SECTION) {
+            // TODO
+        }
+        // TODO
+    }
+}
+
+// Добавляет в класс поля одной группы
+void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std::string>& names, TypeNode* typeNode) {
+    DataType type;
+    if (!ResolveType(typeNode, type)) return; // тип один на всю группу
+
+    for (int i = 0; i < names.size(); i++) {
+        for (int j = 0; j < classInfo.fields.size(); j++) {
+            if (classInfo.fields[j].name == names[i]) { // если повтор имени в этом классе
+                Console::Error(0, "Поле '" + names[i] + "' класса " + classInfo.name + " объявлено повторно");
+                return;
+            }
+        }
+
+        VariableInfo field;
+        field.name = names[i];
+        field.type = type;
+        classInfo.fields.push_back(field);
+    }
 }
