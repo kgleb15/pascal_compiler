@@ -79,11 +79,11 @@ struct FunctionInfo {
 
 class SemanticTables {
 public:
-    static std::map<std::string, ClassInfo> classes;
-    static std::map<std::string, DataType> types; // Все известные имена типов
-    static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
-    static std::map<std::string, VariableInfo> globals; // Глобальные переменные
-    static std::map<std::string, FunctionInfo> functions; // Глобальные  подпрограммы
+    inline static std::map<std::string, ClassInfo> classes;
+    inline static std::map<std::string, DataType> types; // Все известные имена типов
+    inline static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
+    inline static std::map<std::string, VariableInfo> globals; // Глобальные переменные
+    inline static std::map<std::string, FunctionInfo> functions; // Глобальные  подпрограммы
 
     static void RegisterBuiltinTypes() {
         types["integer"] = DataType::Integer();
