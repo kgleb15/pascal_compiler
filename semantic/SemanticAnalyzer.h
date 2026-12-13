@@ -37,7 +37,7 @@ private:
     static void DeclareVariable(DeclNode* varDecl);
     static void DeclareSubroutine(DeclNode* subDecl);
     static bool ReadParams(SubroutineNode* sub, FunctionInfo& info);
-    static void DeclareClassFields(const std::string& className, TypeNode* classType);
+    static void DeclareClassMembers(const std::string& className, TypeNode* classType);
     static void DeclareField(ClassInfo& classInfo, const std::vector<std::string>& names, TypeNode* typeNode);
 
 

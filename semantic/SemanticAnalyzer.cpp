@@ -242,7 +242,7 @@ void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
         return; // имя уже зарегистрировано на предыдущем проходем (полей нет)
     }
     if (type->nodeType == ENUM_TYPE_CLASS) {
-        DeclareClassFields(typeDecl->name, type);
+        DeclareClassMembers(typeDecl->name, type);
         return;
     }
 
@@ -477,7 +477,7 @@ bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
 }
 
 // Разбирает тело класса
-void SemanticAnalyzer::DeclareClassFields(const std::string& className, TypeNode* classType) {
+void SemanticAnalyzer::DeclareClassMembers(const std::string& className, TypeNode* classType) {
     ClassInfo& classInfo = SemanticTables::classes[className]; // находим запись о классе
 
     for (int i = 0; i < classType->members.size(); i++) {
