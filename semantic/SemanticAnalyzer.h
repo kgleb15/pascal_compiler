@@ -39,6 +39,7 @@ private:
     static bool ReadParams(SubroutineNode* sub, FunctionInfo& info);
     static void DeclareClassMembers(const std::string& className, TypeNode* classType);
     static void DeclareField(ClassInfo& classInfo, const std::vector<std::string>& names, TypeNode* typeNode);
+    static void DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub);
     static bool ReadSignature(SubroutineNode* sub, FunctionInfo& info);
 
 

@@ -487,6 +487,8 @@ void SemanticAnalyzer::DeclareClassMembers(const std::string& className, TypeNod
             }
         } else if (member->nodeType == ENUM_DECL_CONST_SECTION || member->nodeType == ENUM_DECL_TYPE_SECTION) {
             // TODO
+        } else if (member->nodeType == ENUM_DECL_METHOD) {
+            DeclareMethod(classInfo, member->subroutine);
         }
         // TODO
     }
@@ -503,6 +505,11 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
                 Console::Error(0, "Поле '" + names[i] + "' класса " + classInfo.name + " объявлено повторно");
                 return;
             }
+        }
+
+        if (classInfo.FindOwnMethod(names[i]) != nullptr) { // поле называется так же, как метод
+            Console::Error(0, "Имя '" + names[i] + "' в классе '" + classInfo.name + "' уже занято методом");
+            return;
         }
 
         VariableInfo field;
@@ -527,4 +534,28 @@ bool SemanticAnalyzer::ReadSignature(SubroutineNode* sub, FunctionInfo& info) {
     }
 
     return ReadParams(sub, info);
+}
+
+// Метод, объявленный внутри класса
+void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) {
+    if (sub->nameParts.size() > 1) {
+        Console::Error(0, "Имя метода внутри класса не должно содержать имя класса");
+        return;
+    }
+
+    FunctionInfo method;
+    method.name = sub->nameParts[0];
+    if (!ReadSignature(sub, method)) return;
+
+    // Имя не должно совпадать с другим методом или полем этого класса
+    if (classInfo.FindOwnMethod(method.name) != nullptr || classInfo.FindOwnField(method.name) != nullptr) {
+        Console::Error(0, "Имя '" + method.name + "' в классе объявлено повторно");
+        return;
+    }
+
+    if (method.isAbstract) {
+        classInfo.isAbstract = true; // класс абстрактный
+    }
+
+    classInfo.methods.push_back(method);
 }
