@@ -408,14 +408,10 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
     info.name = sub->nameParts[0];
     if (sub->body != nullptr) info.hasBody = sub->body;
 
-    // Тип результата
-    if (sub->nodeType == ENUM_SUB_FUNCTION) {
-        if (!ResolveType(sub->returnType, info.returnType)) return;
-    } else {
-        info.returnType = DataType::Void(); // у процедуры void
-    }
+    // Тип результата и параметры
+    if (!ReadSignature(sub, info)) return;
 
-    //if (!ReadParams(sub, info)) return;
+    if (!ReadParams(sub, info)) return;
 
     auto found = SemanticTables::functions.find(info.name);
     if (found == SemanticTables::functions.end()) { // имя встретилось впервые
@@ -514,4 +510,21 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
         field.type = type;
         classInfo.fields.push_back(field);
     }
+}
+
+// Вид подпрограммы, тип результата и параметры
+bool SemanticAnalyzer::ReadSignature(SubroutineNode* sub, FunctionInfo& info) {
+    if (sub->nodeType == ENUM_SUB_FUNCTION) info.kind = ENUM_KIND_FUNCTION;
+    else if (sub->nodeType == ENUM_SUB_CONSTRUCTOR) info.kind = ENUM_KIND_CONSTRUCTOR;
+    else if (sub->nodeType == ENUM_SUB_DESTRUCTOR) info.kind = ENUM_KIND_DESTRUCTOR;
+    else info.kind = ENUM_KIND_PROCEDURE;
+
+    // Результат есть только у функции
+    if (info.kind == ENUM_KIND_FUNCTION) {
+        if (!ResolveType(sub->returnType, info.returnType)) return false;
+    } else {
+        info.returnType = DataType::Void();
+    }
+
+    return ReadParams(sub, info);
 }
