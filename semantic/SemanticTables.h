@@ -65,6 +65,9 @@ struct FunctionInfo {
     std::vector<ParamInfo> params;
     bool hasBody = false;   // тело уже встретилось
     SubroutineKind kind = ENUM_KIND_PROCEDURE;
+    bool isVirtual = false;     // только для методов
+    bool isOverride = false;
+    bool isAbstract = false;
 
     // Совпадают ли сигнатуры
     bool SameSignature(const FunctionInfo& other) const {

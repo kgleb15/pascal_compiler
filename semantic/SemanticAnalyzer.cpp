@@ -546,6 +546,7 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
     FunctionInfo method;
     method.name = sub->nameParts[0];
     if (!ReadSignature(sub, method)) return;
+    if (!ReadMethodModifiers(sub, method)) return;
 
     // Имя не должно совпадать с другим методом или полем этого класса
     if (classInfo.FindOwnMethod(method.name) != nullptr || classInfo.FindOwnField(method.name) != nullptr) {
@@ -558,4 +559,28 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
     }
 
     classInfo.methods.push_back(method);
+}
+
+// Читает модификаторы (virtual, override, abstract)
+bool SemanticAnalyzer::ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& method) {
+    for (int i = 0; i < sub->modifiers.size(); i++) {
+        const std::string& modifier = sub->modifiers[i];
+        if (modifier == "virtual") method.isVirtual = true;
+        else if (modifier == "override") method.isOverride = true;
+        else if (modifier == "abstract") method.isAbstract = true;
+        else {
+            Console::Error(0, "Модификатор '" + modifier + "' не поддерживается");
+            return false;
+        }
+    }
+
+    if (method.isVirtual && method.isOverride) {
+        Console::Error(0, "Метод '" + method.name + "' не может быть одновременно virtual и override");
+        return false;
+    }
+    if (method.isAbstract && !method.isVirtual && !method.isOverride) {
+        Console::Error(0, "abstract допустим только вместе с virtual или override");
+        return false;
+    }
+    return true;
 }
