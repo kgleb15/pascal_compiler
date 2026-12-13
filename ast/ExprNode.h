@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "parser.hpp"
 #include "NodeId.h"
 
 
@@ -69,6 +70,8 @@ protected:
     }
 
 public:
+    YYLTYPE loc;
+
     ExprNode* Clone() const;
 
     static ExprNode* CreateIntNode(long long intValue);

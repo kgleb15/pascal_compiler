@@ -45,7 +45,7 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
 bool ConstEvaluator::EvaluateId(ExprNode* expr, ConstInfo& result) {
     auto found = SemanticTables::constants.find(expr->name);
     if (found == SemanticTables::constants.end()) {
-        Console::Error(0, "'" + expr->name + "' не является  ранее объявленной константой");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "'" + expr->name + "' не является  ранее объявленной константой");
         return false;
     }
     result = found->second;
