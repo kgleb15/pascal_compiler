@@ -35,14 +35,6 @@ struct ConstInfo {
     }
 };
 
-// Информация о классе
-struct ClassInfo {
-    std::string name;
-    std::string parentName;   // родитель
-    bool isDefined = false;   // false для forward объявлений
-    std::vector<VariableInfo> fields; // поля объявленные в классе
-};
-
 // Способ передачи параметра
 enum PassMode {
     ENUM_PASS_VALUE,    // по значению
@@ -58,12 +50,21 @@ struct ParamInfo {
     ExprNode* defaultValue = nullptr; // значение по умолчанию - nullptr если не задано
 };
 
+// Вид подпрограммы
+enum SubroutineKind {
+    ENUM_KIND_PROCEDURE,
+    ENUM_KIND_FUNCTION,
+    ENUM_KIND_CONSTRUCTOR,
+    ENUM_KIND_DESTRUCTOR
+};
+
 // Подпрограмма
 struct FunctionInfo {
     std::string name;
     DataType returnType;    // voi у процедуры
     std::vector<ParamInfo> params;
     bool hasBody = false;   // тело уже встретилось
+    SubroutineKind kind = ENUM_KIND_PROCEDURE;
 
     // Совпадают ли сигнатуры
     bool SameSignature(const FunctionInfo& other) const {
@@ -74,6 +75,32 @@ struct FunctionInfo {
             if (params[i].mode != other.params[i].mode) return false;
         }
         return true;
+    }
+};
+
+// Информация о классе
+struct ClassInfo {
+    std::string name;
+    std::string parentName;   // родитель
+    bool isDefined = false;   // false для forward объявлений
+    std::vector<VariableInfo> fields; // поля объявленные в классе
+    bool isAbstract = false;                // есть хотя бы один абстрактный метод
+    std::vector<FunctionInfo> methods;      // методы объявленные в классе
+
+    // Находит поле по имени среди объявленных в классе
+    VariableInfo* FindOwnField(const std::string& fieldName) {
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields[i].name == fieldName) return &fields[i];
+        }
+        return nullptr;
+    }
+
+    // Находит метод по имени среди объявленных в классе
+    FunctionInfo* FindOwnMethod(const std::string& methodName) {
+        for (int i = 0; i < methods.size(); i++) {
+            if (methods[i].name == methodName) return &methods[i];
+        }
+        return nullptr;
     }
 };
 
