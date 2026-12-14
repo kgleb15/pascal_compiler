@@ -187,6 +187,9 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
         }
     }
 
+    // Проверяем, что все методы реализованы
+    CheckMethodsImplemented();
+
     // проходимся по forward объявлениям без определений
     for (auto it = SemanticTables::functions.begin(); it != SemanticTables::functions.end(); ++it) {
         if (!it->second.hasBody) {
@@ -634,5 +637,18 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     }
 
     declared->hasBody = true;
+}
+
+// Проверяет, что у всех неабстрактных методов есть телоээээ
+void SemanticAnalyzer::CheckMethodsImplemented() {
+    for (auto it = SemanticTables::classes.begin(); it != SemanticTables::classes.end(); ++it) {
+        ClassInfo& classInfo = it->second;
+        for (int i = 0; i < classInfo.methods.size(); i++) {
+            FunctionInfo& method = classInfo.methods[i];
+            if (!method.isAbstract && !method.hasBody) {
+                Console::Error(0, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
+            }
+        }
+    }
 }
 

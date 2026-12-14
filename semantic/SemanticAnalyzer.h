@@ -43,6 +43,7 @@ private:
     static bool ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& method);
     static bool ReadSignature(SubroutineNode* sub, FunctionInfo& info);
     static void BindMethodBody(SubroutineNode* sub);
+    static void CheckMethodsImplemented();
 
 
 
