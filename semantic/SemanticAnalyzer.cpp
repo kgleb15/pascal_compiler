@@ -417,8 +417,6 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
     // Тип результата и параметры
     if (!ReadSignature(sub, info)) return;
 
-    if (!ReadParams(sub, info)) return;
-
     auto found = SemanticTables::functions.find(info.name);
     if (found == SemanticTables::functions.end()) { // имя встретилось впервые
         if (SemanticTables::globals.count(info.name) > 0 || SemanticTables::constants.count(info.name) > 0 ||
