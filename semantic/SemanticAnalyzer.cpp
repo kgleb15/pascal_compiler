@@ -396,7 +396,10 @@ void SemanticAnalyzer::DeclareVariable(DeclNode* varDecl) {
 void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
     SubroutineNode* sub = subDecl->subroutine;
 
-    if (sub->nameParts.size() > 1) return; // TODO: метод класса
+    if (sub->nameParts.size() > 1) { // реализация метода
+        BindMethodBody(sub);
+        return;
+    }
 
     // Проверяем, что это не конструктор или деструктор
     if (sub->nodeType == ENUM_SUB_CONSTRUCTOR || sub->nodeType == ENUM_SUB_DESTRUCTOR) {
@@ -584,3 +587,52 @@ bool SemanticAnalyzer::ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& me
     }
     return true;
 }
+
+// Реализация метода вне класса
+void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
+    if (sub->nameParts.size() != 2) {
+        Console::Error(0, "Недопустимое имя подпрограммы: ожидается 'Класс.Метод'");
+        return;
+    }
+    std::string className = sub->nameParts[0];  // Название класса
+    std::string methodName = sub->nameParts[1]; // Название метода
+
+    // Класс должен существовать и быть определен
+    if (SemanticTables::classes.count(className) == 0 || !SemanticTables::classes[className].isDefined) {
+        Console::Error(0, "Класс '" + className + "' не найден");
+        return;
+    }
+    ClassInfo& classInfo = SemanticTables::classes[className];
+
+    // Метод должен быть объявлен внутри класса
+    FunctionInfo* declared = classInfo.FindOwnMethod(methodName);
+    if (declared == nullptr) {
+        Console::Error(0, "Метод '" + methodName + "' не объявлен в классе '" + className + "'");
+        return;
+    }
+
+    // Читаем заголовок реализации так же, как у обычной подпрограммы
+    FunctionInfo impl;
+    impl.name = methodName;
+    if (!ReadSignature(sub, impl)) return;
+
+    if (impl.kind != declared->kind) {
+        Console::Error(0, "Вид метода '" + className + "." + methodName + "' не совпадает с объявлением в классе");
+        return;
+    }
+    if (!declared->SameSignature(impl)) {
+        Console::Error(0, "Заголовок метода '" + methodName + "' не совпадает с объявлением в классе");
+        return;
+    }
+    if (declared->isAbstract) {
+        Console::Error(0, "У абстрактного метода '" + methodName + "' не может быть тела");
+        return;
+    }
+    if (declared->hasBody) {
+        Console::Error(0, "Метод '" + className + "." + methodName + "' реализован повторно");
+        return;
+    }
+
+    declared->hasBody = true;
+}
+
