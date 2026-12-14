@@ -14,6 +14,7 @@
 // Выполняет семантический анализ
 void SemanticAnalyzer::Analyze(ProgramNode* root) {
     SemanticTables::RegisterBuiltinTypes();
+    SemanticTables::RegisterBuiltinConstants();
 
     TransformTree(root);
     if (Console::HasErrors()) return;
