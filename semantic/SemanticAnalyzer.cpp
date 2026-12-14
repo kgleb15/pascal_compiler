@@ -614,6 +614,12 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
         return;
     }
 
+    // Проверяем что не указаны модификаторы
+    if (sub->modifiers.size() > 0) {
+        Console::Error(0, "Модификаторы указываются только при объявлении метода в классе");
+        return;
+    }
+
     // Читаем заголовок реализации так же, как у обычной подпрограммы
     FunctionInfo impl;
     impl.name = methodName;
