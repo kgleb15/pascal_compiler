@@ -79,6 +79,7 @@ void SemanticAnalyzer::TransformStmt(StmtNode* stmt) {
     }
     // Создаем новый узел  в зависимости от типа
     stmt->value = ExprNode::CreateBinaryNode(opType, stmt->target->Clone(), stmt->value);
+    stmt->value->loc = stmt->loc;
 
     stmt->nodeType = ENUM_STMT_ASSIGN; // Делаем обычным присваиванием
 }
@@ -102,6 +103,7 @@ void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
         ExprNode* base = expr->arrayBase;
         for (int i = 0; i + 1 < expr->arguments.size(); i++) {
             base = ExprNode::CreateIndexNode(base, {expr->arguments[i]}); // оборачиваем базу в новый INDEX
+            base->loc = expr->loc;
         }
         expr->arrayBase = base; // Итоговая база текущего узла
         expr->arguments = {expr->arguments[expr->arguments.size() - 1]}; // Оставляем только последний индекс
