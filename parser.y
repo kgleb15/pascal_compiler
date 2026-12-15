@@ -160,8 +160,8 @@ constant_declaration_list : CONST constant_declaration { $$ = DeclNode::CreateSe
                           | constant_declaration_list constant_declaration { $$ = DeclNode::AddToSection($1, $2); }
                           ;
 
-constant_declaration : ID '=' expr ';' { $$ = DeclNode::CreateConstDecl(*$1, nullptr, $3); }
-                     | ID ':' type '=' init_value ';' { $$ = DeclNode::CreateConstDecl(*$1, $3, $5); }
+constant_declaration : ID '=' expr ';' { $$ = DeclNode::CreateConstDecl(*$1, nullptr, $3); $$->loc = @$; }
+                     | ID ':' type '=' init_value ';' { $$ = DeclNode::CreateConstDecl(*$1, $3, $5); $$->loc = @$; }
                      ;
 
 /* Объявления типов */
@@ -169,8 +169,8 @@ type_declaration_list : TYPE type_declaration { $$ = DeclNode::CreateSection(ENU
                       | type_declaration_list type_declaration { $$ = DeclNode::AddToSection($1, $2); }
                       ;
 
-type_declaration : ID '=' type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); } /* Обычные типы */
-                 | ID '=' class_type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); } /* Объявление класса */
+type_declaration : ID '=' type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); $$->loc = @$; } /* Обычные типы */
+                 | ID '=' class_type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); $$->loc = @$; } /* Объявление класса */
                  ;
 
 /* Типы */
@@ -244,8 +244,8 @@ variable_declaration_list : VAR variable_declaration { $$ = DeclNode::CreateSect
                           | variable_declaration_list variable_declaration { $$ = DeclNode::AddToSection($1, $2); }
                           ;
 
-variable_declaration : id_list ':' type ';' { $$ = DeclNode::CreateVarDecl($1, $3, nullptr); }
-                     | id_list ':' type '=' init_value ';' { $$ = DeclNode::CreateVarDecl($1, $3, $5); }
+variable_declaration : id_list ':' type ';' { $$ = DeclNode::CreateVarDecl($1, $3, nullptr); $$->loc = @$; }
+                     | id_list ':' type '=' init_value ';' { $$ = DeclNode::CreateVarDecl($1, $3, $5); $$->loc = @$; }
                      ;
 
 init_value : expr { $$ = $1; } /* Начальное значение. Включает случай инициализации массива одним элементом */
@@ -266,7 +266,7 @@ component_list : field_declaration_list member_list { $$ = DeclNode::MergeFields
                | member_list { $$ = $1; }
                ;
 
-field_declaration_list : id_list ':' type ';' { $$ = DeclNode::CreateFieldList($1, $3); } /* Список полей класса вне var, const ... */
+field_declaration_list : id_list ':' type ';' { $$ = DeclNode::CreateFieldList($1, $3); $$->getItems().back()->loc = @$; } /* Список полей класса вне var, const ... */
                        | field_declaration_list id_list ':' type ';' { $$ = DeclNode::AddToFieldList($1, $2, $4); }
                        ;
 
@@ -277,7 +277,7 @@ member_list : member { $$ = DeclNode::CreateMemberList($1); }
 member : variable_declaration_list { $$ = $1; }
        | constant_declaration_list { $$ = $1; }
        | type_declaration_list { $$ = $1; }
-       | subroutine_header ';' modifiers_list_e { $$ = DeclNode::CreateMethodDecl($1, $3); } /* Объявление метода */
+       | subroutine_header ';' modifiers_list_e { $$ = DeclNode::CreateMethodDecl($1, $3); $$->loc = @$; } /* Объявление метода */
        ;
 
 modifiers_list_e : %empty { $$ = DeclNode::CreateEmptyModifierList(); }
@@ -290,7 +290,7 @@ modifiers_list : ID ';' { $$ = DeclNode::CreateModifierList(*$1); } /* abstract,
 
 
 /* Процедуры и функции */
-subroutine_definition : subroutine_header ';' modifiers_list_e subroutine_block ';' { $$ = DeclNode::CreateSubroutineDef($1, $3, $4); }
+subroutine_definition : subroutine_header ';' modifiers_list_e subroutine_block ';' { $$ = DeclNode::CreateSubroutineDef($1, $3, $4); $$->loc = @$; }
                       ;
 
 subroutine_header : PROCEDURE subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_PROCEDURE, $2, $3, nullptr); }
