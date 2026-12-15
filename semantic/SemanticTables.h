@@ -85,6 +85,8 @@ struct FunctionInfo {
 struct ClassInfo {
     std::string name;
     std::string parentName;   // родитель
+    ClassInfo* parent = nullptr;    // ссылка на родителя
+    bool isMembersDeclared = false; // поля и методы класса уже разобраны
     bool isDefined = false;   // false для forward объявлений
     std::vector<VariableInfo> fields; // поля объявленные в классе
     bool isAbstract = false;                // есть хотя бы один абстрактный метод

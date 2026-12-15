@@ -38,6 +38,7 @@ private:
     static void DeclareSubroutine(DeclNode* subDecl);
     static bool ReadParams(SubroutineNode* sub, FunctionInfo& info);
     static void DeclareClassMembers(const std::string& className, TypeNode* classType);
+    static void LinkParent(ClassInfo& classInfo);
     static void DeclareField(ClassInfo& classInfo, const std::vector<std::string>& names, TypeNode* typeNode);
     static void DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub);
     static bool ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& method);
