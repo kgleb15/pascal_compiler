@@ -293,11 +293,11 @@ modifiers_list : ID ';' { $$ = DeclNode::CreateModifierList(*$1); } /* abstract,
 subroutine_definition : subroutine_header ';' modifiers_list_e subroutine_block ';' { $$ = DeclNode::CreateSubroutineDef($1, $3, $4); $$->loc = @$; }
                       ;
 
-subroutine_header : PROCEDURE subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_PROCEDURE, $2, $3, nullptr); }
-                  | FUNCTION subroutine_name formal_parameter_list_e ':' type_id { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_FUNCTION, $2, $3, $5); }
-                  | CONSTRUCTOR subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_CONSTRUCTOR, $2, $3, nullptr); }
-                  | DESTRUCTOR subroutine_name { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); }
-                  | DESTRUCTOR subroutine_name '(' ')' { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); }
+subroutine_header : PROCEDURE subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_PROCEDURE, $2, $3, nullptr); $$->loc = @$; }
+                  | FUNCTION subroutine_name formal_parameter_list_e ':' type_id { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_FUNCTION, $2, $3, $5); $$->loc = @$; }
+                  | CONSTRUCTOR subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_CONSTRUCTOR, $2, $3, nullptr); $$->loc = @$; }
+                  | DESTRUCTOR subroutine_name { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); $$->loc = @$; }
+                  | DESTRUCTOR subroutine_name '(' ')' { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); $$->loc = @$; }
                   ;
 
 subroutine_name : ID { $$ = DeclNode::CreateQualifiedName(*$1); }
@@ -318,18 +318,18 @@ parameter_declaration : value_parameter { $$ = $1; }
                       | const_parameter { $$ = $1; }
                       ;
 
-value_parameter : big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VALUE, $1, $3, nullptr); }
-                | ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, $5); } /* Присваивать нач. значение можно только одному параметру */
-                | ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, nullptr); }
+value_parameter : big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VALUE, $1, $3, nullptr); $$->loc = @$; }
+                | ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, $5); $$->loc = @$; } /* Присваивать нач. значение можно только одному параметру */
+                | ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, nullptr); $$->loc = @$; }
                 ;
 
-var_parameter : VAR id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, $4, nullptr); }
-              | VAR id_list { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, nullptr, nullptr); }
+var_parameter : VAR id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, $4, nullptr); $$->loc = @$; }
+              | VAR id_list { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, nullptr, nullptr); $$->loc = @$; }
               ;
 
-const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_CONST, $2, $4, nullptr); }
-                | CONST ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, $6); } /* Присваивать нач. значение можно только одному параметру */
-                | CONST ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, nullptr); }
+const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_CONST, $2, $4, nullptr); $$->loc = @$; }
+                | CONST ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, $6); $$->loc = @$; } /* Присваивать нач. значение можно только одному параметру */
+                | CONST ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, nullptr); $$->loc = @$; }
                 ;
 
 parameter_type : type_id { $$ = $1; }
