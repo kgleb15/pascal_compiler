@@ -14,8 +14,7 @@ type
   TColor = (red, green, blue);
   TLine = array[1..MaxCount] of integer;
   TGrid = array[1..3, 1..4] of integer;
-  TDyn = array of integer;
-  TWords = array[1..3] of array of string;
+  TWords = array[1..3] of array[1..2] of string;
   TBig = array[1..2 * 3] of integer;
   TPalette = array[TColor.red..TColor.blue] of integer;
   TRange2 = array[1..6 div 2] of integer;
@@ -92,14 +91,6 @@ procedure Countdown(n: integer = 3);
 begin
   while n > 0 do
     n := n - 1
-end;
-
-procedure Fill(data: array of integer; const origin: integer);
-var
-  idx: integer;
-begin
-  for idx in data do
-    idx := origin
 end;
 
 procedure NoArgs();

@@ -6,6 +6,7 @@
 
 #include "BlockNode.h"
 #include "ParamNode.h"
+#include "parser.hpp"
 
 
 enum SubroutineNodeType {
@@ -35,6 +36,7 @@ protected:
     }
 
 public:
+    YYLTYPE loc;   // положение узла в исходном тексте
     static SubroutineNode* CreateSubroutineHeader(SubroutineNodeType nodeType, DeclNode* nameList, ParamNode* paramList, TypeNode* returnType);
 
     void setModifiers(std::vector<std::string> modifiers) {

@@ -2,14 +2,14 @@ program p1;
 
 
 function Expression(const Lexer: TCasScriptLexer;
-  const Variables: array of TCasScriptValue): TCasScriptExpression; forward;
+  const Variables: TCasScriptValueList): TCasScriptExpression; forward;
 
 function NonAssignmentExpression(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression; forward;
+  const Variables: TCasScriptValueList): TCasScriptExpression; forward;
 
 function PossiblyAssignmentExpression(const Lexer: TCasScriptLexer;
-  const Variables: array of TCasScriptValue): TCasScriptExpression; forward;
+  const Variables: TCasScriptValueList): TCasScriptExpression; forward;
 
 function BinaryOper(tok: TToken): TCasScriptFunctionClass;
 begin
@@ -30,7 +30,7 @@ begin
 end;
 
 function Operand(const Lexer: TCasScriptLexer;
-  const Variables: array of TCasScriptValue): TCasScriptValue;
+  const Variables: TCasScriptValueList): TCasScriptValue;
 var
   I: Integer;
 begin
@@ -51,7 +51,7 @@ end;
 
 function ExpressionInsideFactor(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 begin
   if AllowFullExpressionInFactor then
     Result := Expression(Lexer, Variables)
@@ -61,7 +61,7 @@ end;
 
 function Factor(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   FC: TCasScriptFunctionClass;
   FParams: TCasScriptExpressionList;
@@ -189,7 +189,7 @@ end;
 
 function Term(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   FC: TCasScriptFunctionClass;
   Right: TCasScriptExpression;
@@ -217,7 +217,7 @@ end;
 
 function ComparisonArgument(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   FC: TCasScriptFunctionClass;
   Right: TCasScriptExpression;
@@ -245,7 +245,7 @@ end;
 
 function NonAssignmentExpression(const Lexer: TCasScriptLexer;
   const AllowFullExpressionInFactor: Boolean;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   FC: TCasScriptFunctionClass;
   Right: TCasScriptExpression;
@@ -272,7 +272,7 @@ begin
 end;
 
 function PossiblyAssignmentExpression(const Lexer: TCasScriptLexer;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   OperandExpr, AssignedValue: TCasScriptExpression;
 begin
@@ -297,7 +297,7 @@ begin
 end;
 
 function Expression(const Lexer: TCasScriptLexer;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   SequenceArgs: TCasScriptExpressionList;
   NextExpr: TCasScriptExpression;
@@ -345,7 +345,7 @@ begin
 end;
 
 function AFunction(const Lexer: TCasScriptLexer;
-  const GlobalVariables: array of TCasScriptValue): TCasScriptUserFunction;
+  const GlobalVariables: TCasScriptValueList): TCasScriptUserFunction;
 var
   BodyVariables: TCasScriptValueList;
   Parameter: TCasScriptValue;
@@ -441,7 +441,7 @@ begin
 end;
 
 function AProgram(const Lexer: TCasScriptLexer;
-  const GlobalVariables: array of TCasScriptValue): TCasScriptProgram;
+  const GlobalVariables: TCasScriptValueList): TCasScriptProgram;
 var
   F: TCasScriptUserFunction;
 begin
@@ -464,7 +464,7 @@ begin
 end;
 
 function ParseSimpleExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Lexer: TCasScriptLexer;
   I: Integer;
@@ -488,7 +488,7 @@ begin
 end;
 
 function ParseFloatExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Inner: TCasScriptExpression;
 begin
@@ -504,7 +504,7 @@ begin
 end;
 
 function ParseIntExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Inner: TCasScriptExpression;
 begin
@@ -520,7 +520,7 @@ begin
 end;
 
 function ParseStringExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Inner: TCasScriptExpression;
 begin
@@ -536,7 +536,7 @@ begin
 end;
 
 function ParseBoolExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Inner: TCasScriptExpression;
 begin
@@ -552,7 +552,7 @@ begin
 end;
 
 function ParseExpression(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptExpression;
+  const Variables: TCasScriptValueList): TCasScriptExpression;
 var
   Lexer: TCasScriptLexer;
   I: Integer;
@@ -617,7 +617,7 @@ begin
 end;
 
 function ParseProgram(const S: string;
-  const Variables: array of TCasScriptValue): TCasScriptProgram;
+  const Variables: TCasScriptValueList): TCasScriptProgram;
 var
   Lexer: TCasScriptLexer;
   I: Integer;

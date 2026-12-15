@@ -160,8 +160,8 @@ constant_declaration_list : CONST constant_declaration { $$ = DeclNode::CreateSe
                           | constant_declaration_list constant_declaration { $$ = DeclNode::AddToSection($1, $2); }
                           ;
 
-constant_declaration : ID '=' expr ';' { $$ = DeclNode::CreateConstDecl(*$1, nullptr, $3); }
-                     | ID ':' type '=' init_value ';' { $$ = DeclNode::CreateConstDecl(*$1, $3, $5); }
+constant_declaration : ID '=' expr ';' { $$ = DeclNode::CreateConstDecl(*$1, nullptr, $3); $$->loc = @$; }
+                     | ID ':' type '=' init_value ';' { $$ = DeclNode::CreateConstDecl(*$1, $3, $5); $$->loc = @$; }
                      ;
 
 /* Объявления типов */
@@ -169,8 +169,8 @@ type_declaration_list : TYPE type_declaration { $$ = DeclNode::CreateSection(ENU
                       | type_declaration_list type_declaration { $$ = DeclNode::AddToSection($1, $2); }
                       ;
 
-type_declaration : ID '=' type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); } /* Обычные типы */
-                 | ID '=' class_type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); } /* Объявление класса */
+type_declaration : ID '=' type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); $$->loc = @$; } /* Обычные типы */
+                 | ID '=' class_type ';' { $$ = DeclNode::CreateTypeDecl(*$1, $3); $$->loc = @$; } /* Объявление класса */
                  ;
 
 /* Типы */
@@ -179,39 +179,39 @@ type : not_array_type { $$ = $1; }
      ;
 
 not_array_type : ordinal_type { $$ = $1; }
-               | STRING { $$ = TypeNode::CreateStringType(); }
+               | STRING { $$ = TypeNode::CreateStringType(); $$->loc = @$; }
                ;
 
 /* Порядковые типы */
-ordinal_type : ID { $$ = TypeNode::CreateNameType(*$1); } /* Integer, Char, Boolean ... */
-             | range_bound RANGE range_bound { $$ = TypeNode::CreateRangeType($1, $3); } /* Диапазоны */
+ordinal_type : ID { $$ = TypeNode::CreateNameType(*$1); $$->loc = @$; } /* Integer, Char, Boolean ... */
+             | range_bound RANGE range_bound { $$ = TypeNode::CreateRangeType($1, $3); $$->loc = @$; } /* Диапазоны */
              | enum_type { $$ = $1; }
              ;
 
-range_bound : INT_L { $$ = ExprNode::CreateIntNode($1); }
-            | STRING_L { $$ = ExprNode::CreateStringNode(*$1); }
-            | ID { $$ = ExprNode::CreateIdNode(*$1); }
-            | range_bound '+' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_ADD, $1, $3); }
-            | range_bound '-' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_SUB, $1, $3); }
-            | range_bound '*' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MUL, $1, $3); }
-            | range_bound DIV range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIV, $1, $3); }
-            | '-' range_bound %prec UNARY_MINUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_MINUS, $2); }
-            | '+' range_bound %prec UNARY_PLUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_PLUS, $2); }
-            | range_bound AND range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AND, $1, $3); }
-            | range_bound OR range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_OR, $1, $3); }
-            | NOT range_bound { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_NOT, $2); }
-            | range_bound '.' ID { $$ = ExprNode::CreateMemberNode($1, *$3); } // элемент перечисления / константа класса
+range_bound : INT_L { $$ = ExprNode::CreateIntNode($1); $$->loc = @$; }
+            | STRING_L { $$ = ExprNode::CreateStringNode(*$1); $$->loc = @$; }
+            | ID { $$ = ExprNode::CreateIdNode(*$1); $$->loc = @$; }
+            | range_bound '+' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_ADD, $1, $3); $$->loc = @$; }
+            | range_bound '-' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_SUB, $1, $3); $$->loc = @$; }
+            | range_bound '*' range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MUL, $1, $3); $$->loc = @$; }
+            | range_bound DIV range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIV, $1, $3); $$->loc = @$; }
+            | '-' range_bound %prec UNARY_MINUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_MINUS, $2); $$->loc = @$; }
+            | '+' range_bound %prec UNARY_PLUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_PLUS, $2); $$->loc = @$; }
+            | range_bound AND range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AND, $1, $3); $$->loc = @$; }
+            | range_bound OR range_bound { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_OR, $1, $3); $$->loc = @$; }
+            | NOT range_bound { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_NOT, $2); $$->loc = @$; }
+            | range_bound '.' ID { $$ = ExprNode::CreateMemberNode($1, *$3); $$->loc = @$; } // элемент перечисления / константа класса
             ;
 
 /* Перечисления */
 enum_type : '(' enum_element_list ')' { $$ = $2; }
           ;
 
-enum_element : ID { $$ = TypeNode::CreateEnumElement(*$1, nullptr); }
-             | ID ASSIGN expr { $$ = TypeNode::CreateEnumElement(*$1, $3); } /* ручное изменение порядкового номера */
+enum_element : ID { $$ = TypeNode::CreateEnumElement(*$1, nullptr); $$->loc = @$; }
+             | ID ASSIGN expr { $$ = TypeNode::CreateEnumElement(*$1, $3); $$->loc = @$; } /* ручное изменение порядкового номера */
              ;
 
-enum_element_list : enum_element { $$ = TypeNode::CreateEnumType($1); }
+enum_element_list : enum_element { $$ = TypeNode::CreateEnumType($1); $$->loc = @$; }
                   | enum_element_list ',' enum_element { $$ = TypeNode::AddToEnumType($1, $3); }
                   ;
 
@@ -226,8 +226,8 @@ array_bases : array_base { $$ = $1; }
 array_base : ARRAY '[' range_list ']' OF { $$ = $3; } /* скобки с диапазоном пустыми быть не могут */
            ;
 
-range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); }
-           | range_list ',' range_bound RANGE range_bound { $$ = TypeNode::AddArrayRange($1, $3, $5); }
+range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); $$->loc = @$; $$->getArrayRanges().back()->loc = @$; }
+           | range_list ',' range_bound RANGE range_bound { $$ = TypeNode::AddArrayRange($1, $3, $5); YYLTYPE rangeLoc = @3; rangeLoc.last_line = @5.last_line; rangeLoc.last_column = @5.last_column; $$->getArrayRanges().back()->loc = rangeLoc; }
            ;
 
 /* Списки идентификаторов */
@@ -244,21 +244,21 @@ variable_declaration_list : VAR variable_declaration { $$ = DeclNode::CreateSect
                           | variable_declaration_list variable_declaration { $$ = DeclNode::AddToSection($1, $2); }
                           ;
 
-variable_declaration : id_list ':' type ';' { $$ = DeclNode::CreateVarDecl($1, $3, nullptr); }
-                     | id_list ':' type '=' init_value ';' { $$ = DeclNode::CreateVarDecl($1, $3, $5); }
+variable_declaration : id_list ':' type ';' { $$ = DeclNode::CreateVarDecl($1, $3, nullptr); $$->loc = @$; }
+                     | id_list ':' type '=' init_value ';' { $$ = DeclNode::CreateVarDecl($1, $3, $5); $$->loc = @$; }
                      ;
 
 init_value : expr { $$ = $1; } /* Начальное значение. Включает случай инициализации массива одним элементом */
-           | '(' expr ',' expr_list ')' { $$ = ExprNode::CreateArrayInitNode($2, $4); } /* Инициализация массива (от двух элементов) */
+           | '(' expr ',' expr_list ')' { $$ = ExprNode::CreateArrayInitNode($2, $4); $$->loc = @$; } /* Инициализация массива (от двух элементов) */
            ;
 
 /* Классы */
-class_type : CLASS { $$ = TypeNode::CreateForwardClassType(""); } /* forward объявление */
-           | CLASS END { $$ = TypeNode::CreateClassType("", nullptr); }
-           | CLASS '(' ID ')' { $$ = TypeNode::CreateClassType(*$3, nullptr); } /* Наследование */
-           | CLASS '(' ID ')' END { $$ = TypeNode::CreateClassType(*$3, nullptr); }
-           | CLASS '(' ID ')' component_list END { $$ = TypeNode::CreateClassType(*$3, $5); }
-           | CLASS component_list END { $$ = TypeNode::CreateClassType("", $2); }
+class_type : CLASS { $$ = TypeNode::CreateForwardClassType(""); $$->loc = @$; } /* forward объявление */
+           | CLASS END { $$ = TypeNode::CreateClassType("", nullptr); $$->loc = @$; }
+           | CLASS '(' ID ')' { $$ = TypeNode::CreateClassType(*$3, nullptr); $$->loc = @$; } /* Наследование */
+           | CLASS '(' ID ')' END { $$ = TypeNode::CreateClassType(*$3, nullptr); $$->loc = @$; }
+           | CLASS '(' ID ')' component_list END { $$ = TypeNode::CreateClassType(*$3, $5); $$->loc = @$; }
+           | CLASS component_list END { $$ = TypeNode::CreateClassType("", $2); $$->loc = @$; }
            ;
 
 component_list : field_declaration_list member_list { $$ = DeclNode::MergeFieldsAndMembers($1, $2); }
@@ -266,7 +266,7 @@ component_list : field_declaration_list member_list { $$ = DeclNode::MergeFields
                | member_list { $$ = $1; }
                ;
 
-field_declaration_list : id_list ':' type ';' { $$ = DeclNode::CreateFieldList($1, $3); } /* Список полей класса вне var, const ... */
+field_declaration_list : id_list ':' type ';' { $$ = DeclNode::CreateFieldList($1, $3); $$->getItems().back()->loc = @$; } /* Список полей класса вне var, const ... */
                        | field_declaration_list id_list ':' type ';' { $$ = DeclNode::AddToFieldList($1, $2, $4); }
                        ;
 
@@ -277,7 +277,7 @@ member_list : member { $$ = DeclNode::CreateMemberList($1); }
 member : variable_declaration_list { $$ = $1; }
        | constant_declaration_list { $$ = $1; }
        | type_declaration_list { $$ = $1; }
-       | subroutine_header ';' modifiers_list_e { $$ = DeclNode::CreateMethodDecl($1, $3); } /* Объявление метода */
+       | subroutine_header ';' modifiers_list_e { $$ = DeclNode::CreateMethodDecl($1, $3); $$->loc = @$; } /* Объявление метода */
        ;
 
 modifiers_list_e : %empty { $$ = DeclNode::CreateEmptyModifierList(); }
@@ -290,14 +290,14 @@ modifiers_list : ID ';' { $$ = DeclNode::CreateModifierList(*$1); } /* abstract,
 
 
 /* Процедуры и функции */
-subroutine_definition : subroutine_header ';' modifiers_list_e subroutine_block ';' { $$ = DeclNode::CreateSubroutineDef($1, $3, $4); }
+subroutine_definition : subroutine_header ';' modifiers_list_e subroutine_block ';' { $$ = DeclNode::CreateSubroutineDef($1, $3, $4); $$->loc = @$; }
                       ;
 
-subroutine_header : PROCEDURE subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_PROCEDURE, $2, $3, nullptr); }
-                  | FUNCTION subroutine_name formal_parameter_list_e ':' type_id { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_FUNCTION, $2, $3, $5); }
-                  | CONSTRUCTOR subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_CONSTRUCTOR, $2, $3, nullptr); }
-                  | DESTRUCTOR subroutine_name { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); }
-                  | DESTRUCTOR subroutine_name '(' ')' { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); }
+subroutine_header : PROCEDURE subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_PROCEDURE, $2, $3, nullptr); $$->loc = @$; }
+                  | FUNCTION subroutine_name formal_parameter_list_e ':' type_id { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_FUNCTION, $2, $3, $5); $$->loc = @$; }
+                  | CONSTRUCTOR subroutine_name formal_parameter_list_e { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_CONSTRUCTOR, $2, $3, nullptr); $$->loc = @$; }
+                  | DESTRUCTOR subroutine_name { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); $$->loc = @$; }
+                  | DESTRUCTOR subroutine_name '(' ')' { $$ = SubroutineNode::CreateSubroutineHeader(ENUM_SUB_DESTRUCTOR, $2, ParamNode::CreateEmptyParamList(), nullptr); $$->loc = @$; }
                   ;
 
 subroutine_name : ID { $$ = DeclNode::CreateQualifiedName(*$1); }
@@ -318,25 +318,25 @@ parameter_declaration : value_parameter { $$ = $1; }
                       | const_parameter { $$ = $1; }
                       ;
 
-value_parameter : big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VALUE, $1, $3, nullptr); }
-                | ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, $5); } /* Присваивать нач. значение можно только одному параметру */
-                | ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, nullptr); }
+value_parameter : big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VALUE, $1, $3, nullptr); $$->loc = @$; }
+                | ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, $5); $$->loc = @$; } /* Присваивать нач. значение можно только одному параметру */
+                | ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_VALUE, *$1, $3, nullptr); $$->loc = @$; }
                 ;
 
-var_parameter : VAR id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, $4, nullptr); }
-              | VAR id_list { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, nullptr, nullptr); }
+var_parameter : VAR id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, $4, nullptr); $$->loc = @$; }
+              | VAR id_list { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_VAR, $2, nullptr, nullptr); $$->loc = @$; }
               ;
 
-const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_CONST, $2, $4, nullptr); }
-                | CONST ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, $6); } /* Присваивать нач. значение можно только одному параметру */
-                | CONST ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, nullptr); }
+const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateParamGroup(ENUM_PARAM_CONST, $2, $4, nullptr); $$->loc = @$; }
+                | CONST ID ':' type_id '=' expr { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, $6); $$->loc = @$; } /* Присваивать нач. значение можно только одному параметру */
+                | CONST ID ':' parameter_type { $$ = ParamNode::CreateParam(ENUM_PARAM_CONST, *$2, $4, nullptr); $$->loc = @$; }
                 ;
 
 parameter_type : type_id { $$ = $1; }
                ;
 
-type_id : ID { $$ = TypeNode::CreateNameType(*$1); }
-        | STRING { $$ = TypeNode::CreateStringType(); }
+type_id : ID { $$ = TypeNode::CreateNameType(*$1); $$->loc = @$; }
+        | STRING { $$ = TypeNode::CreateStringType(); $$->loc = @$; }
         ;
 
 subroutine_block : block { $$ = $1; }
@@ -344,18 +344,18 @@ subroutine_block : block { $$ = $1; }
                  ;
 
 /* Операторы */
-stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, $3); }
-     | expr ADD_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ADD_ASSIGN, $1, $3); }
-     | expr SUB_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_SUB_ASSIGN, $1, $3); }
-     | expr DIV_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_DIV_ASSIGN, $1, $3); }
-     | expr MUL_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_MUL_ASSIGN, $1, $3); }
-     | ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateCallNode(*$1, {})); } /* Вызов функции без скобок */
-     | expr '.' ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateMethodCallNode($1, *$3, {})); } /* Вызов метода без скобок */
-     | ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateCallNode(*$1, $3->getListElements())); } /* Вызов функции/процедуры */
-     | expr '.' ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements())); } /* Вызов метода с параметрами */
-     | INHERITED { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode("", {})); } /* Вызов метода родительского класса */
-     | INHERITED ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode(*$2, {})); }
-     | INHERITED ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode(*$2, $4->getListElements())); }
+stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr ADD_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ADD_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr SUB_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_SUB_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr DIV_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_DIV_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr MUL_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_MUL_ASSIGN, $1, $3); $$->loc = @$; }
+     | ID { ExprNode* call = ExprNode::CreateCallNode(*$1, {}); call->loc = @1; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов функции без скобок */
+     | expr '.' ID { ExprNode* call = ExprNode::CreateMethodCallNode($1, *$3, {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода без скобок */
+     | ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateCallNode(*$1, $3->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов функции/процедуры */
+     | expr '.' ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода с параметрами */
+     | INHERITED { ExprNode* call = ExprNode::CreateInheritedNode("", {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода родительского класса */
+     | INHERITED ID { ExprNode* call = ExprNode::CreateInheritedNode(*$2, {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; }
+     | INHERITED ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateInheritedNode(*$2, $4->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; }
      | compound_statement { $$ = $1; }
      | for_stmt { $$ = $1; }
      | repeat_stmt { $$ = $1; }
@@ -366,20 +366,20 @@ stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, 
      ;
 
 /* Циклы */
-for_stmt : FOR ID ASSIGN expr TO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_TO, *$2, $4, $6, $8); }
-         | FOR ID ASSIGN expr DOWNTO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_DOWNTO, *$2, $4, $6, $8); }
-         | FOR ID IN expr DO stmt { $$ = StmtNode::CreateForInNode(*$2, $4, $6); } /* через перечисление */
+for_stmt : FOR ID ASSIGN expr TO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_TO, *$2, $4, $6, $8); $$->loc = @$; }
+         | FOR ID ASSIGN expr DOWNTO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_DOWNTO, *$2, $4, $6, $8); $$->loc = @$; }
+         | FOR ID IN expr DO stmt { $$ = StmtNode::CreateForInNode(*$2, $4, $6); $$->loc = @$; } /* через перечисление */
          ;
 
-repeat_stmt : REPEAT stmt_list UNTIL expr { $$ = StmtNode::CreateRepeatNode($2, $4); }
+repeat_stmt : REPEAT stmt_list UNTIL expr { $$ = StmtNode::CreateRepeatNode($2, $4); $$->loc = @$; }
             ;
 
-while_stmt : WHILE expr DO stmt { $$ = StmtNode::CreateWhileNode($2, $4); }
+while_stmt : WHILE expr DO stmt { $$ = StmtNode::CreateWhileNode($2, $4); $$->loc = @$; }
            ;
 
 /* if...then...else */
-if_stmt : IF expr THEN stmt { $$ = StmtNode::CreateIfNode($2, $4, nullptr); }
-        | IF expr THEN stmt ELSE stmt { $$ = StmtNode::CreateIfNode($2, $4, $6); }
+if_stmt : IF expr THEN stmt { $$ = StmtNode::CreateIfNode($2, $4, nullptr); $$->loc = @$; }
+        | IF expr THEN stmt ELSE stmt { $$ = StmtNode::CreateIfNode($2, $4, $6); $$->loc = @$; }
         ;
 
 /* Составной оператор и список операторов */
@@ -392,38 +392,38 @@ stmt_list : stmt { $$ = StmtNode::CreateStmtList($1); }
 
 /* Выражения */
 expr : INT_L { $$ = ExprNode::CreateIntNode($1); $$->loc = @$; }
-     | REAL_L { $$ = ExprNode::CreateRealNode($1); }
-     | STRING_L { $$ = ExprNode::CreateStringNode(*$1); }
-     | NIL { $$ = ExprNode::CreateNilNode(); }
+     | REAL_L { $$ = ExprNode::CreateRealNode($1); $$->loc = @$; }
+     | STRING_L { $$ = ExprNode::CreateStringNode(*$1); $$->loc = @$; }
+     | NIL { $$ = ExprNode::CreateNilNode(); $$->loc = @$; }
      | ID { $$ = ExprNode::CreateIdNode(*$1); $$->loc = @$; } /* Вызов функции без скобок, просто идентификатор или, например, True */
-     | expr '=' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_EQUALS, $1, $3); }
-     | expr '<' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_LESS, $1, $3); }
-     | expr '>' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_GREATER, $1, $3); }
-     | expr NOT_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_NOT_EQUALS, $1, $3); }
-     | expr LESS_OR_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_LESS_OR_EQUALS, $1, $3); }
-     | expr GREATER_OR_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_GREATER_OR_EQUALS, $1, $3); }
-     | expr IS expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_IS, $1, $3); }
-     | expr '+' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_ADD, $1, $3); }
-     | expr '-' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_SUB, $1, $3); }
-     | expr OR expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_OR, $1, $3); }
-     | expr '*' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MUL, $1, $3); }
-     | expr '/' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIVIDE, $1, $3); }
-     | expr DIV expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIV, $1, $3); }
-     | expr MOD expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MOD, $1, $3); }
-     | expr AND expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AND, $1, $3); }
-     | expr AS expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AS, $1, $3); }
-     | '-' expr %prec UNARY_MINUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_MINUS, $2); }
-     | '+' expr %prec UNARY_PLUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_PLUS, $2); }
-     | NOT expr { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_NOT, $2); }
+     | expr '=' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_EQUALS, $1, $3); $$->loc = @$; }
+     | expr '<' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_LESS, $1, $3); $$->loc = @$; }
+     | expr '>' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_GREATER, $1, $3); $$->loc = @$; }
+     | expr NOT_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_NOT_EQUALS, $1, $3); $$->loc = @$; }
+     | expr LESS_OR_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_LESS_OR_EQUALS, $1, $3); $$->loc = @$; }
+     | expr GREATER_OR_EQUAL expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_GREATER_OR_EQUALS, $1, $3); $$->loc = @$; }
+     | expr IS expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_IS, $1, $3); $$->loc = @$; }
+     | expr '+' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_ADD, $1, $3); $$->loc = @$; }
+     | expr '-' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_SUB, $1, $3); $$->loc = @$; }
+     | expr OR expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_OR, $1, $3); $$->loc = @$; }
+     | expr '*' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MUL, $1, $3); $$->loc = @$; }
+     | expr '/' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIVIDE, $1, $3); $$->loc = @$; }
+     | expr DIV expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_DIV, $1, $3); $$->loc = @$; }
+     | expr MOD expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_MOD, $1, $3); $$->loc = @$; }
+     | expr AND expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AND, $1, $3); $$->loc = @$; }
+     | expr AS expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_AS, $1, $3); $$->loc = @$; }
+     | '-' expr %prec UNARY_MINUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_MINUS, $2); $$->loc = @$; }
+     | '+' expr %prec UNARY_PLUS { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_UNARY_PLUS, $2); $$->loc = @$; }
+     | NOT expr { $$ = ExprNode::CreateUnaryNode(ENUM_EXPR_NOT, $2); $$->loc = @$; }
      | '(' expr ')' { $$ = $2; }
-     | expr '.' ID { $$ = ExprNode::CreateMemberNode($1, *$3); }
-     | expr '[' expr_list ']' { $$ = ExprNode::CreateIndexNode($1, $3->getListElements()); } /* Доступ к эл-ту массива */
-     | ID '(' expr_list_e ')' { $$ = ExprNode::CreateCallNode(*$1, $3->getListElements()); } /* Вызов функции/процедуры */
-     | expr '.' ID '(' expr_list_e ')' { $$ = ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements()); }
-     | SELF { $$ = ExprNode::CreateSelfNode(); } /* Ссылка на текущий экземпляр класса */
-     | INHERITED { $$ = ExprNode::CreateInheritedNode("", {}); } /* Вызов метода родительского класса */
-     | INHERITED ID { $$ = ExprNode::CreateInheritedNode(*$2, {}); }
-     | INHERITED ID '(' expr_list_e ')' { $$ = ExprNode::CreateInheritedNode(*$2, $4->getListElements()); }
+     | expr '.' ID { $$ = ExprNode::CreateMemberNode($1, *$3); $$->loc = @$; }
+     | expr '[' expr_list ']' { $$ = ExprNode::CreateIndexNode($1, $3->getListElements()); $$->loc = @$; } /* Доступ к эл-ту массива */
+     | ID '(' expr_list_e ')' { $$ = ExprNode::CreateCallNode(*$1, $3->getListElements()); $$->loc = @$; } /* Вызов функции/процедуры */
+     | expr '.' ID '(' expr_list_e ')' { $$ = ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements()); $$->loc = @$; }
+     | SELF { $$ = ExprNode::CreateSelfNode(); $$->loc = @$; } /* Ссылка на текущий экземпляр класса */
+     | INHERITED { $$ = ExprNode::CreateInheritedNode("", {}); $$->loc = @$; } /* Вызов метода родительского класса */
+     | INHERITED ID { $$ = ExprNode::CreateInheritedNode(*$2, {}); $$->loc = @$; }
+     | INHERITED ID '(' expr_list_e ')' { $$ = ExprNode::CreateInheritedNode(*$2, $4->getListElements()); $$->loc = @$; }
      ;
 
 expr_list : expr { $$ = ExprNode::CreateExprList($1); }

@@ -3,6 +3,7 @@
 #include <string>
 
 #include "TypeNode.h"
+#include "parser.hpp"
 
 
 enum DeclNodeType {
@@ -46,6 +47,7 @@ protected:
     }
 
 public:
+    YYLTYPE loc;   // положение узла в исходном тексте
     static DeclNode* CreateConstDecl(const std::string& name, TypeNode* type, ExprNode* initValue);
     static DeclNode* CreateVarDecl(DeclNode* idList, TypeNode* type, ExprNode* initValue);
     static DeclNode* CreateTypeDecl(const std::string& name, TypeNode* type);
