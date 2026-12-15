@@ -6,9 +6,4 @@ program MixedRangeBounds;
 type
   TBad = 1..'a';
 
-var
-  value: TBad;
-
-begin
-  value := 1
-end.
+begin end.
