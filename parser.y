@@ -344,18 +344,18 @@ subroutine_block : block { $$ = $1; }
                  ;
 
 /* Операторы */
-stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, $3); }
-     | expr ADD_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ADD_ASSIGN, $1, $3); }
-     | expr SUB_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_SUB_ASSIGN, $1, $3); }
-     | expr DIV_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_DIV_ASSIGN, $1, $3); }
-     | expr MUL_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_MUL_ASSIGN, $1, $3); }
-     | ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateCallNode(*$1, {})); } /* Вызов функции без скобок */
-     | expr '.' ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateMethodCallNode($1, *$3, {})); } /* Вызов метода без скобок */
-     | ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateCallNode(*$1, $3->getListElements())); } /* Вызов функции/процедуры */
-     | expr '.' ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements())); } /* Вызов метода с параметрами */
-     | INHERITED { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode("", {})); } /* Вызов метода родительского класса */
-     | INHERITED ID { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode(*$2, {})); }
-     | INHERITED ID '(' expr_list_e ')' { $$ = StmtNode::CreateCallNode(ExprNode::CreateInheritedNode(*$2, $4->getListElements())); }
+stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr ADD_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ADD_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr SUB_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_SUB_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr DIV_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_DIV_ASSIGN, $1, $3); $$->loc = @$; }
+     | expr MUL_ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_MUL_ASSIGN, $1, $3); $$->loc = @$; }
+     | ID { ExprNode* call = ExprNode::CreateCallNode(*$1, {}); call->loc = @1; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов функции без скобок */
+     | expr '.' ID { ExprNode* call = ExprNode::CreateMethodCallNode($1, *$3, {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода без скобок */
+     | ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateCallNode(*$1, $3->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов функции/процедуры */
+     | expr '.' ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateMethodCallNode($1, *$3, $5->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода с параметрами */
+     | INHERITED { ExprNode* call = ExprNode::CreateInheritedNode("", {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; } /* Вызов метода родительского класса */
+     | INHERITED ID { ExprNode* call = ExprNode::CreateInheritedNode(*$2, {}); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; }
+     | INHERITED ID '(' expr_list_e ')' { ExprNode* call = ExprNode::CreateInheritedNode(*$2, $4->getListElements()); call->loc = @$; $$ = StmtNode::CreateCallNode(call); $$->loc = @$; }
      | compound_statement { $$ = $1; }
      | for_stmt { $$ = $1; }
      | repeat_stmt { $$ = $1; }
@@ -366,20 +366,20 @@ stmt : expr ASSIGN expr { $$ = StmtNode::CreateAssignNode(ENUM_STMT_ASSIGN, $1, 
      ;
 
 /* Циклы */
-for_stmt : FOR ID ASSIGN expr TO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_TO, *$2, $4, $6, $8); }
-         | FOR ID ASSIGN expr DOWNTO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_DOWNTO, *$2, $4, $6, $8); }
-         | FOR ID IN expr DO stmt { $$ = StmtNode::CreateForInNode(*$2, $4, $6); } /* через перечисление */
+for_stmt : FOR ID ASSIGN expr TO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_TO, *$2, $4, $6, $8); $$->loc = @$; }
+         | FOR ID ASSIGN expr DOWNTO expr DO stmt { $$ = StmtNode::CreateForNode(ENUM_STMT_FOR_DOWNTO, *$2, $4, $6, $8); $$->loc = @$; }
+         | FOR ID IN expr DO stmt { $$ = StmtNode::CreateForInNode(*$2, $4, $6); $$->loc = @$; } /* через перечисление */
          ;
 
-repeat_stmt : REPEAT stmt_list UNTIL expr { $$ = StmtNode::CreateRepeatNode($2, $4); }
+repeat_stmt : REPEAT stmt_list UNTIL expr { $$ = StmtNode::CreateRepeatNode($2, $4); $$->loc = @$; }
             ;
 
-while_stmt : WHILE expr DO stmt { $$ = StmtNode::CreateWhileNode($2, $4); }
+while_stmt : WHILE expr DO stmt { $$ = StmtNode::CreateWhileNode($2, $4); $$->loc = @$; }
            ;
 
 /* if...then...else */
-if_stmt : IF expr THEN stmt { $$ = StmtNode::CreateIfNode($2, $4, nullptr); }
-        | IF expr THEN stmt ELSE stmt { $$ = StmtNode::CreateIfNode($2, $4, $6); }
+if_stmt : IF expr THEN stmt { $$ = StmtNode::CreateIfNode($2, $4, nullptr); $$->loc = @$; }
+        | IF expr THEN stmt ELSE stmt { $$ = StmtNode::CreateIfNode($2, $4, $6); $$->loc = @$; }
         ;
 
 /* Составной оператор и список операторов */
