@@ -535,8 +535,15 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
             }
         }
 
-        if (classInfo.FindOwnMethod(names[i]) != nullptr) { // поле называется так же, как метод
+        // поле называется так же, как метод
+        if (classInfo.FindOwnMethod(names[i]) != nullptr) {
             Console::Error(0, "Имя '" + names[i] + "' в классе '" + classInfo.name + "' уже занято методом");
+            return;
+        }
+
+        // поле уже есть у предка
+        if (classInfo.parent != nullptr && classInfo.parent->FindField(names[i]) != nullptr) {
+            Console::Error(0, "Поле '" + names[i] + "' уже объявлено в родительском классе");
             return;
         }
 

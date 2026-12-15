@@ -107,6 +107,17 @@ struct ClassInfo {
         }
         return nullptr;
     }
+
+    // Находит поле по имени в классе или среди его предков
+    VariableInfo* FindField(const std::string& fieldName) {
+        for (ClassInfo* current = this; current != nullptr; current = current->parent) {
+            VariableInfo* found = current->FindOwnField(fieldName);
+            if (found != nullptr) {
+                return found;
+            }
+        }
+        return nullptr;
+    }
 };
 
 class SemanticTables {
