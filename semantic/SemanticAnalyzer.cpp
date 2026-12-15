@@ -589,6 +589,28 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
         return;
     }
 
+    // Если у предка уже есть метод с таким именем, это должно быть переопределение
+    FunctionInfo* inherited = nullptr;
+    if (classInfo.parent != nullptr) inherited = classInfo.parent->FindMethod(method.name);
+
+    if (inherited != nullptr) {
+        if (!method.isOverride) { // TODO warning
+            Console::Error(0, "Метод '" + method.name + "' уже есть у предка, нужен override");
+            return;
+        }
+        if (!inherited->isVirtual) {
+            Console::Error(0, "Метод '" + method.name + "' у предка не virtual, переопределить его нельзя");
+            return;
+        }
+        if (!inherited->SameSignature(method)) {
+            Console::Error(0, "Сигнатура метода '" + method.name + "' не совпадает с методом предка");
+            return;
+        }
+    } else if (method.isOverride) {
+        Console::Error(0, "Метод '" + method.name + "' помечен override, но у предков такого метода нет");
+        return;
+    }
+
     if (method.isAbstract) {
         classInfo.isAbstract = true; // класс абстрактный
     }

@@ -118,6 +118,17 @@ struct ClassInfo {
         }
         return nullptr;
     }
+
+    // Находит метод по имени в классе или среди его предков
+    FunctionInfo* FindMethod(const std::string& methodName) {
+        for (ClassInfo* current = this; current != nullptr; current = current->parent) {
+            FunctionInfo* found = current->FindOwnMethod(methodName);
+            if (found != nullptr) {
+                return found;
+            }
+        }
+        return nullptr;
+    }
 };
 
 class SemanticTables {
