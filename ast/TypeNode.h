@@ -46,8 +46,8 @@ public:
     static TypeNode* CreateRangeType(ExprNode* rangeLow, ExprNode* rangeHigh);
 
     static TypeNode* CreateEnumType(TypeNode* firstEnumElement);
-    static TypeNode* CreateEnumElement(const std::string& name, ExprNode* enumElement);
-    static TypeNode* AddToEnumType(TypeNode* enumType, TypeNode* enumElementNumber);
+    static TypeNode* CreateEnumElement(const std::string& name, ExprNode* enumElementNumber);
+    static TypeNode* AddToEnumType(TypeNode* enumType, TypeNode* enumElement);
 
     static TypeNode* CreateStaticArrayType(ExprNode* lowRange, ExprNode* highRange);
     static TypeNode* AddArrayRange(TypeNode* arrayType, ExprNode* rangeLow, ExprNode* rangeHigh);

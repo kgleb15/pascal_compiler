@@ -29,16 +29,16 @@ TypeNode* TypeNode::CreateEnumType(TypeNode* firstEnumElement) {
     return result;
 }
 
-TypeNode* TypeNode::CreateEnumElement(const std::string& name, ExprNode* enumElement) {
+TypeNode* TypeNode::CreateEnumElement(const std::string& name, ExprNode* enumElementNumber) {
     TypeNode* result = new TypeNode();
     result->nodeType = ENUM_TYPE_ENUM_ELEMENT;
     result->name = name;
-    result->enumElementNumber = enumElement;
+    result->enumElementNumber = enumElementNumber;
     return result;
 }
 
-TypeNode* TypeNode::AddToEnumType(TypeNode* enumType, TypeNode* enumElementNumber) {
-    enumType->enumElements.push_back(enumElementNumber);
+TypeNode* TypeNode::AddToEnumType(TypeNode* enumType, TypeNode* enumElement) {
+    enumType->enumElements.push_back(enumElement);
     return enumType;
 }
 
