@@ -179,12 +179,12 @@ type : not_array_type { $$ = $1; }
      ;
 
 not_array_type : ordinal_type { $$ = $1; }
-               | STRING { $$ = TypeNode::CreateStringType(); }
+               | STRING { $$ = TypeNode::CreateStringType(); $$->loc = @$; }
                ;
 
 /* Порядковые типы */
-ordinal_type : ID { $$ = TypeNode::CreateNameType(*$1); } /* Integer, Char, Boolean ... */
-             | range_bound RANGE range_bound { $$ = TypeNode::CreateRangeType($1, $3); } /* Диапазоны */
+ordinal_type : ID { $$ = TypeNode::CreateNameType(*$1); $$->loc = @$; } /* Integer, Char, Boolean ... */
+             | range_bound RANGE range_bound { $$ = TypeNode::CreateRangeType($1, $3); $$->loc = @$; } /* Диапазоны */
              | enum_type { $$ = $1; }
              ;
 
@@ -207,11 +207,11 @@ range_bound : INT_L { $$ = ExprNode::CreateIntNode($1); $$->loc = @$; }
 enum_type : '(' enum_element_list ')' { $$ = $2; }
           ;
 
-enum_element : ID { $$ = TypeNode::CreateEnumElement(*$1, nullptr); }
-             | ID ASSIGN expr { $$ = TypeNode::CreateEnumElement(*$1, $3); } /* ручное изменение порядкового номера */
+enum_element : ID { $$ = TypeNode::CreateEnumElement(*$1, nullptr); $$->loc = @$; }
+             | ID ASSIGN expr { $$ = TypeNode::CreateEnumElement(*$1, $3); $$->loc = @$; } /* ручное изменение порядкового номера */
              ;
 
-enum_element_list : enum_element { $$ = TypeNode::CreateEnumType($1); }
+enum_element_list : enum_element { $$ = TypeNode::CreateEnumType($1); $$->loc = @$; }
                   | enum_element_list ',' enum_element { $$ = TypeNode::AddToEnumType($1, $3); }
                   ;
 
@@ -226,7 +226,7 @@ array_bases : array_base { $$ = $1; }
 array_base : ARRAY '[' range_list ']' OF { $$ = $3; } /* скобки с диапазоном пустыми быть не могут */
            ;
 
-range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); }
+range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); $$->loc = @$; }
            | range_list ',' range_bound RANGE range_bound { $$ = TypeNode::AddArrayRange($1, $3, $5); }
            ;
 
@@ -253,12 +253,12 @@ init_value : expr { $$ = $1; } /* Начальное значение. Вклю�
            ;
 
 /* Классы */
-class_type : CLASS { $$ = TypeNode::CreateForwardClassType(""); } /* forward объявление */
-           | CLASS END { $$ = TypeNode::CreateClassType("", nullptr); }
-           | CLASS '(' ID ')' { $$ = TypeNode::CreateClassType(*$3, nullptr); } /* Наследование */
-           | CLASS '(' ID ')' END { $$ = TypeNode::CreateClassType(*$3, nullptr); }
-           | CLASS '(' ID ')' component_list END { $$ = TypeNode::CreateClassType(*$3, $5); }
-           | CLASS component_list END { $$ = TypeNode::CreateClassType("", $2); }
+class_type : CLASS { $$ = TypeNode::CreateForwardClassType(""); $$->loc = @$; } /* forward объявление */
+           | CLASS END { $$ = TypeNode::CreateClassType("", nullptr); $$->loc = @$; }
+           | CLASS '(' ID ')' { $$ = TypeNode::CreateClassType(*$3, nullptr); $$->loc = @$; } /* Наследование */
+           | CLASS '(' ID ')' END { $$ = TypeNode::CreateClassType(*$3, nullptr); $$->loc = @$; }
+           | CLASS '(' ID ')' component_list END { $$ = TypeNode::CreateClassType(*$3, $5); $$->loc = @$; }
+           | CLASS component_list END { $$ = TypeNode::CreateClassType("", $2); $$->loc = @$; }
            ;
 
 component_list : field_declaration_list member_list { $$ = DeclNode::MergeFieldsAndMembers($1, $2); }
@@ -335,8 +335,8 @@ const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateP
 parameter_type : type_id { $$ = $1; }
                ;
 
-type_id : ID { $$ = TypeNode::CreateNameType(*$1); }
-        | STRING { $$ = TypeNode::CreateStringType(); }
+type_id : ID { $$ = TypeNode::CreateNameType(*$1); $$->loc = @$; }
+        | STRING { $$ = TypeNode::CreateStringType(); $$->loc = @$; }
         ;
 
 subroutine_block : block { $$ = $1; }
