@@ -481,6 +481,8 @@ bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
 void SemanticAnalyzer::DeclareClassMembers(const std::string& className, TypeNode* classType) {
     ClassInfo& classInfo = SemanticTables::classes[className]; // находим запись о классе
 
+    LinkParent(classInfo); // связываем с родителем
+
     for (int i = 0; i < classType->members.size(); i++) {
         DeclNode* member = classType->members[i];
 
@@ -497,6 +499,27 @@ void SemanticAnalyzer::DeclareClassMembers(const std::string& className, TypeNod
         }
         // TODO
     }
+
+    classInfo.isMembersDeclared = true; // теперь от класса можно наследоваться
+}
+
+// Находит родителя класса и сохраняет ссылку на него
+void SemanticAnalyzer::LinkParent(ClassInfo& classInfo) {
+    // Родитель не указан
+    if (classInfo.parentName == "") return;
+
+    auto found = SemanticTables::classes.find(classInfo.parentName);
+    if (found == SemanticTables::classes.end()) { // такого класса нет
+        Console::Error(0, "Родительский класс '" + classInfo.parentName + "' не найден");
+        return;
+    }
+
+    if (!found->second.isMembersDeclared) { // класс есть, но объявлен ниже
+        Console::Error(0, "Родительский класс '" + classInfo.parentName + "' должен быть объявлен раньше");
+        return;
+    }
+
+    classInfo.parent = &found->second;
 }
 
 // Добавляет в класс поля одной группы
