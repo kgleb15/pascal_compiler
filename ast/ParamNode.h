@@ -5,6 +5,7 @@
 
 #include "ExprNode.h"
 #include "TypeNode.h"
+#include "parser.hpp"
 
 
 enum ParamNodeType {
@@ -33,6 +34,7 @@ protected:
     }
 
 public:
+    YYLTYPE loc;   // положение узла в исходном тексте
     static ParamNode* CreateParamGroup(ParamNodeType nodeType, DeclNode* idList, TypeNode* type, ExprNode* defaultValue);
     static ParamNode* CreateParam(ParamNodeType nodeType, const std::string& name, TypeNode* type, ExprNode* defaultValue);
 

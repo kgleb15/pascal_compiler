@@ -2,6 +2,7 @@
 #define PASCAL_COMPILER_STMTNODE_H
 #include "ExprNode.h"
 #include "NodeId.h"
+#include "parser.hpp"
 
 
 enum StmtNodeType {
@@ -49,6 +50,7 @@ protected:
     }
 
 public:
+    YYLTYPE loc;   // положение узла в исходном тексте
     static StmtNode* CreateAssignNode(StmtNodeType nodeType, ExprNode* target, ExprNode* value);
     static StmtNode* CreateCallNode(ExprNode* callExpr);
     static StmtNode* CreateStmtList(StmtNode* first);

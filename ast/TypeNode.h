@@ -3,6 +3,7 @@
 #include <string>
 
 #include "ExprNode.h"
+#include "parser.hpp"
 
 
 enum TypeNodeType {
@@ -41,6 +42,7 @@ protected:
     }
 
 public:
+    YYLTYPE loc;   // положение узла в исходном тексте
     static TypeNode* CreateNameType(const std::string& name);
     static TypeNode* CreateStringType();
     static TypeNode* CreateRangeType(ExprNode* rangeLow, ExprNode* rangeHigh);
