@@ -1,4 +1,5 @@
 { EXPECT: error, неизвестное имя "Missing" в константном выражении }
+{ Функция: ConstEvaluator::EvaluateId }
 
 program UnknownConstant;
 

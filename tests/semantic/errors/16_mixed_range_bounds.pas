@@ -1,4 +1,5 @@
 { EXPECT: error, границы диапазона разных типов: число и символ }
+{ Функция: SemanticAnalyzer::ResolveRange }
 
 program MixedRangeBounds;
 

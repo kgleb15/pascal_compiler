@@ -1,4 +1,5 @@
 { EXPECT: error, неизвестный родительский класс "TBase" }
+{ Функция: SemanticAnalyzer::LinkParent }
 
 program UnknownParent;
 

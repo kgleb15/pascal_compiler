@@ -1,4 +1,5 @@
 { EXPECT: error, повторное объявление подпрограммы "Run" с теми же параметрами }
+{ Функция: SemanticAnalyzer::DeclareSubroutine }
 
 program DuplicateSubroutine;
 

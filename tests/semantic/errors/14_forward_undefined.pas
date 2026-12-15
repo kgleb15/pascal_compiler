@@ -1,4 +1,5 @@
 { EXPECT: error, forward-класс "TNode" объявлен, но не определен }
+{ Функция: SemanticAnalyzer::RegisterClassNames }
 
 program ForwardOnly;
 

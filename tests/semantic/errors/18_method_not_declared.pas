@@ -1,4 +1,5 @@
 { EXPECT: error, реализация метода "Move", которого нет в классе TPoint }
+{ Функция: SemanticAnalyzer::BindMethodBody }
 
 program MissingMethod;
 

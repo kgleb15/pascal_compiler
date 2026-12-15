@@ -1,4 +1,5 @@
 { EXPECT: error, повторное объявление константы "Value" }
+{ Функция: SemanticAnalyzer::DeclareConstant }
 
 program DuplicateConst;
 
