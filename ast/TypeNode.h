@@ -56,6 +56,10 @@ public:
     static TypeNode* AddArrayBase(TypeNode* outerArray, TypeNode* innerArray);
     static TypeNode* SetArrayElementType(TypeNode* array, TypeNode* elementType);
 
+    std::vector<TypeNode*>& getArrayRanges() {
+        return arrayRanges;
+    }
+
     static TypeNode* CreateClassType(const std::string& parentName, DeclNode* members);
     static TypeNode* CreateForwardClassType(const std::string& parentName);
 };

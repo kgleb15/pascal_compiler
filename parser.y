@@ -226,8 +226,8 @@ array_bases : array_base { $$ = $1; }
 array_base : ARRAY '[' range_list ']' OF { $$ = $3; } /* скобки с диапазоном пустыми быть не могут */
            ;
 
-range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); $$->loc = @$; }
-           | range_list ',' range_bound RANGE range_bound { $$ = TypeNode::AddArrayRange($1, $3, $5); }
+range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); $$->loc = @$; $$->getArrayRanges().back()->loc = @$; }
+           | range_list ',' range_bound RANGE range_bound { $$ = TypeNode::AddArrayRange($1, $3, $5); YYLTYPE rangeLoc = @3; rangeLoc.last_line = @5.last_line; rangeLoc.last_column = @5.last_column; $$->getArrayRanges().back()->loc = rangeLoc; }
            ;
 
 /* Списки идентификаторов */
