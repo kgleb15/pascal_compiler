@@ -36,7 +36,7 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
         case ENUM_EXPR_MEMBER:
             return EvaluateEnumElement(expr, result);
         default:
-            Console::Error(0, "Выражение не константа");
+            Console::Error(expr->loc.first_line, expr->loc.first_column, "Выражение не константа");
             return false;
     }
 }
@@ -45,7 +45,7 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
 bool ConstEvaluator::EvaluateId(ExprNode* expr, ConstInfo& result) {
     auto found = SemanticTables::constants.find(expr->name);
     if (found == SemanticTables::constants.end()) {
-        Console::Error(expr->loc.first_line, expr->loc.first_column, "'" + expr->name + "' не является  ранее объявленной константой");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "'" + expr->name + "' не является константой");
         return false;
     }
     result = found->second;
@@ -59,7 +59,7 @@ bool ConstEvaluator::EvaluateBinary(ExprNode* expr, ConstInfo& result) {
 
     // Один из операндов не число
     if (!left.type.IsNumeric() || !right.type.IsNumeric()) {
-        Console::Error(0, "Арифметическая операция не с числом");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "Арифметическая операция не с числом");
         return false;
     }
 
@@ -74,7 +74,7 @@ bool ConstEvaluator::EvaluateBinary(ExprNode* expr, ConstInfo& result) {
     // div, mod
     if (expr->nodeType == ENUM_EXPR_DIV || expr->nodeType == ENUM_EXPR_MOD) {
         if (left.type.kind != ENUM_DT_INTEGER || right.type.kind != ENUM_DT_INTEGER) {
-            Console::Error(0, "div и mod применимы только к целым числам");
+            Console::Error(expr->loc.first_line, expr->loc.first_column, "div и mod применимы только к целым числам");
             return false;
         }
         // TODO: подумать над делением на ноль
@@ -115,7 +115,7 @@ bool ConstEvaluator::EvaluateUnary(ExprNode* expr, ConstInfo& result) {
     if (!Evaluate(expr->operand, operand)) return false;
 
     if (!operand.type.IsNumeric()) {
-        Console::Error(0, "Унарные + и - применимы только к числам");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "Унарные + и - применимы только к числам");
         return false;
     }
 
@@ -133,7 +133,7 @@ bool ConstEvaluator::EvaluateUnary(ExprNode* expr, ConstInfo& result) {
 // Элементы перечисления с указанием типа
 bool ConstEvaluator::EvaluateEnumElement(ExprNode* expr, ConstInfo& result) {
     if (expr->object->nodeType != ENUM_EXPR_ID) {
-        Console::Error(0, "Неккоректная запись member");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "Неккоректная запись member");
         return false;
     }
     std::string enumName = expr->object->name; // Сохраняем название типа
@@ -141,7 +141,7 @@ bool ConstEvaluator::EvaluateEnumElement(ExprNode* expr, ConstInfo& result) {
     // Элемент должен существовать и принадлежать именно этому перечислению
     auto found = SemanticTables::constants.find(expr->name);
     if (found == SemanticTables::constants.end() || found->second.type != DataType::Enum(enumName)) {
-        Console::Error(0, "'" + enumName + "' не содержит элемента '" + expr->name + "'");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "'" + enumName + "' не содержит элемента '" + expr->name + "'");
         return false;
     }
     result = found->second;
