@@ -127,6 +127,7 @@ void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
 
     for (auto it = SemanticTables::classes.begin(); it != SemanticTables::classes.end(); ++it) {
         if (!it->second.isDefined) {
+            // TODO: хранить положение в таблице
             Console::Error(0, "Класс '" + it->first + "' объявлен, но не определен");
         }
     }
@@ -158,7 +159,7 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
         return;
     }
 
-    Console::Error(0, "Класс '" + typeDecl->name + "' объявлен повторно");
+    Console::Error(typeDecl->loc.first_line, typeDecl->loc.first_column, "Класс '" + typeDecl->name + "' объявлен повторно");
 }
 
 // Проход по объявлениям верхнего уровня
@@ -194,6 +195,7 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
     // проходимся по forward объявлениям без определений
     for (auto it = SemanticTables::functions.begin(); it != SemanticTables::functions.end(); ++it) {
         if (!it->second.hasBody) {
+            // TODO: хранить положение в таблице
             Console::Error(0, "Подпрограмма " + it->first + " объявлена как forward, но не определена");
         }
     }
@@ -201,7 +203,7 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
 
 void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
     if (SemanticTables::constants.count(constDecl->name) > 0) {
-        Console::Error(0, "Константа '" + constDecl->name + "' объявлена повторно");
+        Console::Error(constDecl->loc.first_line, constDecl->loc.first_column, "Константа '" + constDecl->name + "' объявлена повторно");
         return;
     }
 
@@ -217,7 +219,7 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
         } else {
             auto found = SemanticTables::types.find(declType->name);
             if (found == SemanticTables::types.end()) {
-                Console::Error(0, "Неизвестный тип '" + declType->name + "'");
+                Console::Error(declType->loc.first_line, declType->loc.first_column, "Неизвестный тип '" + declType->name + "'");
                 return;
             }
             declared = found->second;
@@ -229,7 +231,7 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
         } else if (declared.kind == ENUM_DT_STRING && value.type.kind == ENUM_DT_CHAR) {
             value.type = DataType::String(); // присваиваемый char считаем строкой
         } else if (declared != value.type) {
-            Console::Error(0, "Тип значения не подходит к типу константы '" + constDecl->name + "'");
+            Console::Error(constDecl->loc.first_line, constDecl->loc.first_column, "Тип значения не подходит к типу константы '" + constDecl->name + "'");
             return;
         }
     }
@@ -252,7 +254,7 @@ void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
 
     // Для всех остальных видов типов имя должно быть свободно
     if (SemanticTables::types.count(typeDecl->name) > 0) {
-        Console::Error(0, "Тип '" + typeDecl->name + "' объявлен повторно");
+        Console::Error(typeDecl->loc.first_line, typeDecl->loc.first_column, "Тип '" + typeDecl->name + "' объявлен повторно");
         return;
     }
 
@@ -263,7 +265,7 @@ void SemanticAnalyzer::DeclareType(DeclNode* typeDecl) {
 
     // Псевдоним или диапазон или массив
     if (SemanticTables::types.count(typeDecl->name) > 0) {
-        Console::Error(0, "Тип '" + typeDecl->name + "' объявлен повторно");
+        Console::Error(typeDecl->loc.first_line, typeDecl->loc.first_column, "Тип '" + typeDecl->name + "' объявлен повторно");
         return;
     }
     DataType resolved;
@@ -282,14 +284,14 @@ void SemanticAnalyzer::DeclareEnum(const std::string& enumName, TypeNode* enumTy
             ConstInfo number;
             if (!ConstEvaluator::Evaluate(element->enumElementNumber, number)) return;
             if (number.type.kind != ENUM_DT_INTEGER) {
-                Console::Error(0, "Номер элемента '" + element->name + "' должен быть целым числом");
+                Console::Error(element->loc.first_line, element->loc.first_column, "Номер элемента '" + element->name + "' должен быть целым числом");
                 return;
             }
             nextValue = number.intValue;
         }
 
         if (SemanticTables::constants.count(element->name) > 0) {
-            Console::Error(0, "Идентификатор '" + element->name + "' уже объявлен");
+            Console::Error(element->loc.first_line, element->loc.first_column, "Идентификатор '" + element->name + "' уже объявлен");
             return;
         }
         ConstInfo value;
@@ -306,7 +308,7 @@ bool SemanticAnalyzer::ResolveType(TypeNode* type, DataType& result) {
         case ENUM_TYPE_NAME: { // integer, название класса, ранее объявленный псевдоним...
             auto found = SemanticTables::types.find(type->name);
             if (found == SemanticTables::types.end()) {
-                Console::Error(0, "Неизвестный тип " + type->name);
+                Console::Error(type->loc.first_line, type->loc.first_column, "Неизвестный тип '" + type->name + "'");
                 return false;
             }
             result = found->second;
@@ -322,7 +324,7 @@ bool SemanticAnalyzer::ResolveType(TypeNode* type, DataType& result) {
         case ENUM_TYPE_ARRAY:
             return ResolveArray(type, result);
         default:
-            Console::Error(0, "тип не поддерживается");
+            Console::Error(type->loc.first_line, type->loc.first_column, "тип не поддерживается");
             return false;
     }
 }
@@ -334,11 +336,11 @@ bool SemanticAnalyzer::ResolveRange(TypeNode* type, DataType& indexType, long lo
     if (!ConstEvaluator::Evaluate(type->rangeHigh, highValue)) return false;
 
     if (!lowValue.type.IsOrdinal() || lowValue.type != highValue.type) {
-        Console::Error(0, "Границы диапазона должны быть порядковыми значениями одного типа");
+        Console::Error(type->loc.first_line, type->loc.first_column, "Границы диапазона должны быть порядковыми значениями одного типа");
         return false;
     }
     if (lowValue.GetOrdinal() > highValue.GetOrdinal()) {
-        Console::Error(0, "Нижняя граница диапазона больше верхней");
+        Console::Error(type->loc.first_line, type->loc.first_column, "Нижняя граница диапазона больше верхней");
         return false;
     }
 
@@ -386,7 +388,7 @@ void SemanticAnalyzer::DeclareVariable(DeclNode* varDecl) {
 
         // Имя не должно ни с чем совпадать
         if (SemanticTables::globals.count(name) > 0 || SemanticTables::constants.count(name) > 0) {
-            Console::Error(0, "Идентификатор " + name + " уже объявлен");
+            Console::Error(varDecl->loc.first_line, varDecl->loc.first_column, "Идентификатор '" + name + "' уже объявлен");
             return;
         }
         // Добавляем новое имя в список всех var
@@ -407,7 +409,7 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
 
     // Проверяем, что это не конструктор или деструктор
     if (sub->nodeType == ENUM_SUB_CONSTRUCTOR || sub->nodeType == ENUM_SUB_DESTRUCTOR) {
-        Console::Error(0, "Конструктор и деструктор бывают только у класса");
+        Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Конструктор и деструктор бывают только у класса");
         return;
     }
 
@@ -422,7 +424,7 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
     if (found == SemanticTables::functions.end()) { // имя встретилось впервые
         if (SemanticTables::globals.count(info.name) > 0 || SemanticTables::constants.count(info.name) > 0 ||
             SemanticTables::types.count(info.name) > 0) {
-                Console::Error(0, "Идентификатор " + info.name + " уже объявлен");
+                Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Идентификатор '" + info.name + "' уже объявлен");
                 return;
         }
         SemanticTables::functions[info.name] = info;
@@ -432,11 +434,11 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
     // Имя уже есть
     FunctionInfo& previous = found->second;
     if (previous.hasBody || !info.hasBody) { // Если до этого не был forward
-        Console::Error(0, "Подпрограмма '" + info.name + "' объявлена повторно");
+        Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Подпрограмма '" + info.name + "' объявлена повторно");
         return;
     }
     if (!previous.SameSignature(info)) { // Должна быть одинаковая сигнатура
-        Console::Error(0, "Заголовок '" + info.name + "' не совпадает с forward-объявлением");
+        Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Заголовок '" + info.name + "' не совпадает с forward-объявлением");
         return;
     }
     previous.hasBody = true;
@@ -455,7 +457,7 @@ bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
         else param.mode = ENUM_PASS_VALUE;
 
         if (group->paramType == nullptr) {
-            Console::Error(0, "Параметр без типа не поддерживается");
+            Console::Error(group->loc.first_line, group->loc.first_column, "Параметр без типа не поддерживается");
             return false;
         }
 
@@ -466,7 +468,7 @@ bool SemanticAnalyzer::ReadParams(SubroutineNode* sub, FunctionInfo& info) {
         for (int j = 0; j < group->names.size(); j++) {
             for (int k = 0; k < info.params.size(); k++) { // имя параметра не должно повторяться
                 if (info.params[k].name == group->names[j]) {
-                    Console::Error(0, "Параметр " + group->names[j] + " объявлен повторно");
+                    Console::Error(group->loc.first_line, group->loc.first_column, "Параметр '" + group->names[j] + "' объявлен повторно");
                     return false;
                 }
             }
@@ -510,11 +512,13 @@ void SemanticAnalyzer::LinkParent(ClassInfo& classInfo) {
 
     auto found = SemanticTables::classes.find(classInfo.parentName);
     if (found == SemanticTables::classes.end()) { // такого класса нет
+        // TODO: хранить положение в таблице
         Console::Error(0, "Родительский класс '" + classInfo.parentName + "' не найден");
         return;
     }
 
     if (!found->second.isMembersDeclared) { // класс есть, но объявлен ниже
+        // TODO: хранить положение в таблице
         Console::Error(0, "Родительский класс '" + classInfo.parentName + "' должен быть объявлен раньше");
         return;
     }
@@ -530,13 +534,13 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
     for (int i = 0; i < names.size(); i++) {
         for (int j = 0; j < classInfo.fields.size(); j++) {
             if (classInfo.fields[j].name == names[i]) { // если повтор имени в этом классе
-                Console::Error(0, "Поле '" + names[i] + "' класса " + classInfo.name + " объявлено повторно");
+                Console::Error(typeNode->loc.first_line, typeNode->loc.first_column, "Поле '" + names[i] + "' класса " + classInfo.name + " объявлено повторно");
                 return;
             }
         }
 
         if (classInfo.FindOwnMethod(names[i]) != nullptr) { // поле называется так же, как метод
-            Console::Error(0, "Имя '" + names[i] + "' в классе '" + classInfo.name + "' уже занято методом");
+            Console::Error(typeNode->loc.first_line, typeNode->loc.first_column, "Имя '" + names[i] + "' в классе '" + classInfo.name + "' уже занято методом");
             return;
         }
 
@@ -567,7 +571,7 @@ bool SemanticAnalyzer::ReadSignature(SubroutineNode* sub, FunctionInfo& info) {
 // Метод, объявленный внутри класса
 void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) {
     if (sub->nameParts.size() > 1) {
-        Console::Error(0, "Имя метода внутри класса не должно содержать имя класса");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Имя метода внутри класса не должно содержать имя класса");
         return;
     }
 
@@ -578,7 +582,7 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
 
     // Имя не должно совпадать с другим методом или полем этого класса
     if (classInfo.FindOwnMethod(method.name) != nullptr || classInfo.FindOwnField(method.name) != nullptr) {
-        Console::Error(0, "Имя '" + method.name + "' в классе объявлено повторно");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Имя '" + method.name + "' в классе объявлено повторно");
         return;
     }
 
@@ -597,17 +601,17 @@ bool SemanticAnalyzer::ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& me
         else if (modifier == "override") method.isOverride = true;
         else if (modifier == "abstract") method.isAbstract = true;
         else {
-            Console::Error(0, "Модификатор '" + modifier + "' не поддерживается");
+            Console::Error(sub->loc.first_line, sub->loc.first_column, "Модификатор '" + modifier + "' не поддерживается");
             return false;
         }
     }
 
     if (method.isVirtual && method.isOverride) {
-        Console::Error(0, "Метод '" + method.name + "' не может быть одновременно virtual и override");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + method.name + "' не может быть одновременно virtual и override");
         return false;
     }
     if (method.isAbstract && !method.isVirtual && !method.isOverride) {
-        Console::Error(0, "abstract допустим только вместе с virtual или override");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "abstract допустим только вместе с virtual или override");
         return false;
     }
     return true;
@@ -616,7 +620,7 @@ bool SemanticAnalyzer::ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& me
 // Реализация метода вне класса
 void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     if (sub->nameParts.size() != 2) {
-        Console::Error(0, "Недопустимое имя подпрограммы: ожидается 'Класс.Метод'");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Недопустимое имя подпрограммы: ожидается 'Класс.Метод'");
         return;
     }
     std::string className = sub->nameParts[0];  // Название класса
@@ -624,7 +628,7 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
 
     // Класс должен существовать и быть определен
     if (SemanticTables::classes.count(className) == 0 || !SemanticTables::classes[className].isDefined) {
-        Console::Error(0, "Класс '" + className + "' не найден");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Класс '" + className + "' не найден");
         return;
     }
     ClassInfo& classInfo = SemanticTables::classes[className];
@@ -632,13 +636,13 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     // Метод должен быть объявлен внутри класса
     FunctionInfo* declared = classInfo.FindOwnMethod(methodName);
     if (declared == nullptr) {
-        Console::Error(0, "Метод '" + methodName + "' не объявлен в классе '" + className + "'");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + methodName + "' не объявлен в классе '" + className + "'");
         return;
     }
 
     // Проверяем что не указаны модификаторы
     if (sub->modifiers.size() > 0) {
-        Console::Error(0, "Модификаторы указываются только при объявлении метода в классе");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Модификаторы указываются только при объявлении метода в классе");
         return;
     }
 
@@ -648,19 +652,19 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     if (!ReadSignature(sub, impl)) return;
 
     if (impl.kind != declared->kind) {
-        Console::Error(0, "Вид метода '" + className + "." + methodName + "' не совпадает с объявлением в классе");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Вид метода '" + className + "." + methodName + "' не совпадает с объявлением в классе");
         return;
     }
     if (!declared->SameSignature(impl)) {
-        Console::Error(0, "Заголовок метода '" + methodName + "' не совпадает с объявлением в классе");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Заголовок метода '" + methodName + "' не совпадает с объявлением в классе");
         return;
     }
     if (declared->isAbstract) {
-        Console::Error(0, "У абстрактного метода '" + methodName + "' не может быть тела");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "У абстрактного метода '" + methodName + "' не может быть тела");
         return;
     }
     if (declared->hasBody) {
-        Console::Error(0, "Метод '" + className + "." + methodName + "' реализован повторно");
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + className + "." + methodName + "' реализован повторно");
         return;
     }
 
@@ -674,6 +678,7 @@ void SemanticAnalyzer::CheckMethodsImplemented() {
         for (int i = 0; i < classInfo.methods.size(); i++) {
             FunctionInfo& method = classInfo.methods[i];
             if (!method.isAbstract && !method.hasBody) {
+                // TODO: хранить положение в таблице
                 Console::Error(0, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
             }
         }
