@@ -30,7 +30,7 @@ protected:
     ExprNode* rangeHigh = nullptr;         // Верхняя граница диапазона
     std::vector<TypeNode*> enumElements;   // Элементы перечисления
     ExprNode* enumElementNumber = nullptr; // Явно заданный порядковый номер элемента перечисления
-    std::vector<TypeNode*> arrayRanges;    // Диапазоны индексов массива (пусто для динамического)
+    std::vector<TypeNode*> arrayRanges;    // Диапазоны индексов массива
     TypeNode* arrayElementType = nullptr;  // Тип элемента массива
 
     std::string parentName;          // Имя родительского класса
@@ -51,7 +51,6 @@ public:
 
     static TypeNode* CreateStaticArrayType(ExprNode* lowRange, ExprNode* highRange);
     static TypeNode* AddArrayRange(TypeNode* arrayType, ExprNode* rangeLow, ExprNode* rangeHigh);
-    static TypeNode* CreateDynamicArrayType();
     static TypeNode* AddArrayBase(TypeNode* outerArray, TypeNode* innerArray);
     static TypeNode* SetArrayElementType(TypeNode* array, TypeNode* elementType);
 

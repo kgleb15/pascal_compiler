@@ -54,12 +54,6 @@ TypeNode* TypeNode::AddArrayRange(TypeNode* arrayType, ExprNode* rangeLow, ExprN
     return arrayType;
 }
 
-TypeNode* TypeNode::CreateDynamicArrayType() {
-    TypeNode* result = new TypeNode();
-    result->nodeType = ENUM_TYPE_ARRAY;
-    return result;
-}
-
 TypeNode* TypeNode::AddArrayBase(TypeNode* outerArray, TypeNode* innerArray) {
     TypeNode* lastArrayBase = outerArray;
     while (lastArrayBase->arrayElementType != nullptr) {

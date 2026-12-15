@@ -5,6 +5,14 @@
 #include <string>
 #include "DataType.h"
 
+class ExprNode;
+
+// Переменная
+struct VariableInfo {
+    std::string name;
+    DataType type;
+};
+
 // Значение константы
 struct ConstInfo {
     DataType type;
@@ -27,18 +35,85 @@ struct ConstInfo {
     }
 };
 
+// Способ передачи параметра
+enum PassMode {
+    ENUM_PASS_VALUE,    // по значению
+    ENUM_PASS_VAR,      // по ссылке
+    ENUM_PASS_CONST     // константный
+};
+
+// Один параметр
+struct ParamInfo {
+    std::string name;
+    DataType type;
+    PassMode mode = ENUM_PASS_VALUE;
+    ExprNode* defaultValue = nullptr; // значение по умолчанию - nullptr если не задано
+};
+
+// Вид подпрограммы
+enum SubroutineKind {
+    ENUM_KIND_PROCEDURE,
+    ENUM_KIND_FUNCTION,
+    ENUM_KIND_CONSTRUCTOR,
+    ENUM_KIND_DESTRUCTOR
+};
+
+// Подпрограмма
+struct FunctionInfo {
+    std::string name;
+    DataType returnType;    // voi у процедуры
+    std::vector<ParamInfo> params;
+    bool hasBody = false;   // тело уже встретилось
+    SubroutineKind kind = ENUM_KIND_PROCEDURE;
+    bool isVirtual = false;     // только для методов
+    bool isOverride = false;
+    bool isAbstract = false;
+
+    // Совпадают ли сигнатуры
+    bool SameSignature(const FunctionInfo& other) const {
+        if (returnType != other.returnType) return false;
+        if (params.size() != other.params.size()) return false;
+        for (int i = 0; i < params.size(); i++) {
+            if (params[i].type != other.params[i].type) return false;
+            if (params[i].mode != other.params[i].mode) return false;
+        }
+        return true;
+    }
+};
+
 // Информация о классе
 struct ClassInfo {
     std::string name;
     std::string parentName;   // родитель
     bool isDefined = false;   // false для forward объявлений
+    std::vector<VariableInfo> fields; // поля объявленные в классе
+    bool isAbstract = false;                // есть хотя бы один абстрактный метод
+    std::vector<FunctionInfo> methods;      // методы объявленные в классе
+
+    // Находит поле по имени среди объявленных в классе
+    VariableInfo* FindOwnField(const std::string& fieldName) {
+        for (int i = 0; i < fields.size(); i++) {
+            if (fields[i].name == fieldName) return &fields[i];
+        }
+        return nullptr;
+    }
+
+    // Находит метод по имени среди объявленных в классе
+    FunctionInfo* FindOwnMethod(const std::string& methodName) {
+        for (int i = 0; i < methods.size(); i++) {
+            if (methods[i].name == methodName) return &methods[i];
+        }
+        return nullptr;
+    }
 };
 
 class SemanticTables {
 public:
-    static std::map<std::string, ClassInfo> classes;
-    static std::map<std::string, DataType> types; // Все известные имена типов
-    static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
+    inline static std::map<std::string, ClassInfo> classes;
+    inline static std::map<std::string, DataType> types; // Все известные имена типов
+    inline static std::map<std::string, ConstInfo> constants; // Именованные константы и элементы перечислений
+    inline static std::map<std::string, VariableInfo> globals; // Глобальные переменные
+    inline static std::map<std::string, FunctionInfo> functions; // Глобальные  подпрограммы
 
     static void RegisterBuiltinTypes() {
         types["integer"] = DataType::Integer();

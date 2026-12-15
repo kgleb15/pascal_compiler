@@ -1,6 +1,19 @@
 %code requires {
     #include <string>
     #include <cstdio>
+
+    // предварительные объявления
+    class ExprNode;
+    class StmtNode;
+    class TypeNode;
+    class DeclNode;
+    class ParamNode;
+    class SubroutineNode;
+    class BlockNode;
+    class ProgramNode;
+}
+
+%code {
     #include "ast/ExprNode.h"
     #include "ast/StmtNode.h"
     #include "ast/TypeNode.h"
@@ -10,9 +23,7 @@
     #include "ast/BlockNode.h"
     #include "ast/ProgramNode.h"
     #include "core/Console.h"
-}
 
-%code {
     extern int yylex(void);
     void yyerror(const char *msg);
     ProgramNode* programRoot = nullptr;
@@ -213,7 +224,6 @@ array_bases : array_base { $$ = $1; }
             ;
 
 array_base : ARRAY '[' range_list ']' OF { $$ = $3; } /* скобки с диапазоном пустыми быть не могут */
-           | ARRAY OF { $$ = TypeNode::CreateDynamicArrayType(); } /* Динамические массивы */
            ;
 
 range_list : range_bound RANGE range_bound { $$ = TypeNode::CreateStaticArrayType($1, $3); }
@@ -323,7 +333,6 @@ const_parameter : CONST big_id_list ':' parameter_type { $$ = ParamNode::CreateP
                 ;
 
 parameter_type : type_id { $$ = $1; }
-               | ARRAY OF type_id { $$ = TypeNode::SetArrayElementType(TypeNode::CreateDynamicArrayType(), $3); }
                ;
 
 type_id : ID { $$ = TypeNode::CreateNameType(*$1); }
@@ -382,11 +391,11 @@ stmt_list : stmt { $$ = StmtNode::CreateStmtList($1); }
 	      ;
 
 /* Выражения */
-expr : INT_L { $$ = ExprNode::CreateIntNode($1); }
+expr : INT_L { $$ = ExprNode::CreateIntNode($1); $$->loc = @$; }
      | REAL_L { $$ = ExprNode::CreateRealNode($1); }
      | STRING_L { $$ = ExprNode::CreateStringNode(*$1); }
      | NIL { $$ = ExprNode::CreateNilNode(); }
-     | ID { $$ = ExprNode::CreateIdNode(*$1); } /* Вызов функции без скобок, просто идентификатор или, например, True */
+     | ID { $$ = ExprNode::CreateIdNode(*$1); $$->loc = @$; } /* Вызов функции без скобок, просто идентификатор или, например, True */
      | expr '=' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_EQUALS, $1, $3); }
      | expr '<' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_LESS, $1, $3); }
      | expr '>' expr { $$ = ExprNode::CreateBinaryNode(ENUM_EXPR_GREATER, $1, $3); }

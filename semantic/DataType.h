@@ -18,9 +18,10 @@ enum DataTypeKind {
 };
 
 struct ArrayRange {
-    bool isDynamic = false;
     int low = 0;
     int high = -1;
+    DataTypeKind indexKind = ENUM_DT_INTEGER; // тип индекса
+    std::string indexName;    // имя перечисления, если индекс перечислимого типа
 };
 
 // Тип значения выражения/переменной

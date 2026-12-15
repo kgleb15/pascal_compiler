@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 
+#include "parser.hpp"
 #include "NodeId.h"
 
 
@@ -44,6 +45,7 @@ enum ExprNodeType {
 class ExprNode {
     friend class DotPrinter;
     friend class SemanticAnalyzer;
+    friend class ConstEvaluator;
 protected:
     int id;
     ExprNodeType nodeType;
@@ -68,6 +70,8 @@ protected:
     }
 
 public:
+    YYLTYPE loc;
+
     ExprNode* Clone() const;
 
     static ExprNode* CreateIntNode(long long intValue);

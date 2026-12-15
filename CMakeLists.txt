@@ -62,6 +62,8 @@ add_executable(pascal_compiler
         semantic/SemanticAnalyzer.cpp
         semantic/SemanticAnalyzer.h
         semantic/SemanticTables.h
+        semantic/ConstEvaluator.cpp
+        semantic/ConstEvaluator.h
 )
 
 target_include_directories(pascal_compiler PRIVATE
