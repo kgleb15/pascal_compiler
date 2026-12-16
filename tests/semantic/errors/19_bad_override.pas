@@ -1,4 +1,5 @@
 { EXPECT: error, override метода "Move", которого нет у предка }
+{ Функция: SemanticAnalyzer::DeclareMethod }
 
 program BadOverride;
 
