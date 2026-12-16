@@ -18,8 +18,8 @@ public:
     static void Analyze(ProgramNode* root);
 
 private:
-    static void TransformTree(ProgramNode* root);   // Первый проход: преобразования, не требующие знания типов
-    // Преобразования первого прохода
+    // Первый проход: преобразования, не требующие знания типов
+    static void TransformTree(ProgramNode* root);
     static void TransformBlock(BlockNode* block);
     static void TransformDecl(DeclNode* decl);
     static void TransformStmt(StmtNode* stmt);

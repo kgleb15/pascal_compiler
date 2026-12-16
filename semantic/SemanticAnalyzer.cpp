@@ -81,7 +81,7 @@ void SemanticAnalyzer::TransformStmt(StmtNode* stmt) {
     stmt->value = ExprNode::CreateBinaryNode(opType, stmt->target->Clone(), stmt->value);
     stmt->value->loc = stmt->loc;
 
-    stmt->nodeType = ENUM_STMT_ASSIGN; // Делаем обычным присваиванием
+    stmt->nodeType = ENUM_STMT_ASSIGN; // Делаем текущ. узел обычным присваиванием
 }
 
 void SemanticAnalyzer::TransformExpr(ExprNode* expr) {
@@ -126,10 +126,9 @@ void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
     }
 
     // класс объявили через forward, а потом не определили
-
     for (auto it = SemanticTables::classes.begin(); it != SemanticTables::classes.end(); ++it) {
         if (!it->second.isDefined) {
-            // TODO: хранить положение в таблице
+            // TODO: положение
             Console::Error(0, "Класс '" + it->first + "' объявлен, но не определен");
         }
     }
@@ -197,7 +196,7 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
     // проходимся по forward объявлениям без определений
     for (auto it = SemanticTables::functions.begin(); it != SemanticTables::functions.end(); ++it) {
         if (!it->second.hasBody) {
-            // TODO: хранить положение в таблице
+            // TODO: положение
             Console::Error(0, "Подпрограмма " + it->first + " объявлена как forward, но не определена");
         }
     }
@@ -233,7 +232,7 @@ void SemanticAnalyzer::DeclareConstant(DeclNode* constDecl) {
         } else if (declared.kind == ENUM_DT_STRING && value.type.kind == ENUM_DT_CHAR) {
             value.type = DataType::String(); // присваиваемый char считаем строкой
         } else if (declared != value.type) {
-            Console::Error(constDecl->loc.first_line, constDecl->loc.first_column, "Тип значения не подходит к типу константы '" + constDecl->name + "'");
+            Console::Error(constDecl->loc.first_line, constDecl->loc.first_column, "Тип значения не подходит к типу константы");
             return;
         }
     }
@@ -514,13 +513,13 @@ void SemanticAnalyzer::LinkParent(ClassInfo& classInfo) {
 
     auto found = SemanticTables::classes.find(classInfo.parentName);
     if (found == SemanticTables::classes.end()) { // такого класса нет
-        // TODO: хранить положение в таблице
+        // TODO: положение
         Console::Error(0, "Родительский класс '" + classInfo.parentName + "' не найден");
         return;
     }
 
     if (!found->second.isMembersDeclared) { // класс есть, но объявлен ниже
-        // TODO: хранить положение в таблице
+        // TODO: положение
         Console::Error(0, "Родительский класс '" + classInfo.parentName + "' должен быть объявлен раньше");
         return;
     }
@@ -655,7 +654,7 @@ bool SemanticAnalyzer::ReadMethodModifiers(SubroutineNode* sub, FunctionInfo& me
 
 // Реализация метода вне класса
 void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
-    if (sub->nameParts.size() != 2) {
+    if (sub->nameParts.size() != 2) { // TODO подумать над вложенными
         Console::Error(sub->loc.first_line, sub->loc.first_column, "Недопустимое имя подпрограммы: ожидается 'Класс.Метод'");
         return;
     }
@@ -714,7 +713,7 @@ void SemanticAnalyzer::CheckMethodsImplemented() {
         for (int i = 0; i < classInfo.methods.size(); i++) {
             FunctionInfo& method = classInfo.methods[i];
             if (!method.isAbstract && !method.hasBody) {
-                // TODO: хранить положение в таблице
+                // TODO: положение
                 Console::Error(0, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
             }
         }

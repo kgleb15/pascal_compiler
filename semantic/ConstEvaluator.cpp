@@ -27,7 +27,7 @@ bool ConstEvaluator::Evaluate(ExprNode* expr, ConstInfo& result) {
         case ENUM_EXPR_STRING:
             if (expr->stringValue.size() == 1) { // TODO: пока считаем как char
                 result.type = DataType::Char();
-                result.charValue = expr->stringValue[0];
+                result.charValue = expr->stringValue[0]; // TODO расширить charValue
             } else {
                 result.type = DataType::String();
                 result.stringValue = expr->stringValue;
@@ -133,7 +133,7 @@ bool ConstEvaluator::EvaluateUnary(ExprNode* expr, ConstInfo& result) {
 // Элементы перечисления с указанием типа
 bool ConstEvaluator::EvaluateEnumElement(ExprNode* expr, ConstInfo& result) {
     if (expr->object->nodeType != ENUM_EXPR_ID) {
-        Console::Error(expr->loc.first_line, expr->loc.first_column, "Неккоректная запись member");
+        Console::Error(expr->loc.first_line, expr->loc.first_column, "Неккоректная запись member"); // TODO сообщение об ошибке
         return false;
     }
     std::string enumName = expr->object->name; // Сохраняем название типа
