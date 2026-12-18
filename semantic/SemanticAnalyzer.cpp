@@ -135,8 +135,7 @@ void SemanticAnalyzer::RegisterClassNames(ProgramNode* root) {
     // класс объявили через forward, а потом не определили
     for (auto it = SemanticTables::classes.begin(); it != SemanticTables::classes.end(); ++it) {
         if (!it->second.isDefined) {
-            // TODO: положение
-            Console::Error(0, "Класс '" + it->first + "' объявлен, но не определен");
+            Console::Error(it->second.line, it->second.column, "Класс '" + it->first + "' объявлен, но не определен");
         }
     }
 }
@@ -153,6 +152,8 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
     if (found == SemanticTables::classes.end()) { // имя встретилось впервые
         ClassInfo info;
         info.name = typeDecl->name;
+        info.line = typeDecl->loc.first_line;
+        info.column = typeDecl->loc.first_column;
         info.parentName = type->parentName;
         info.isDefined = !isForward;
         SemanticTables::classes[typeDecl->name] = info;
@@ -164,6 +165,8 @@ void SemanticAnalyzer::RegisterClassName(DeclNode* typeDecl) {
     if (!found->second.isDefined && !isForward) {
         found->second.parentName = type->parentName;
         found->second.isDefined = true;
+        found->second.line = typeDecl->loc.first_line;
+        found->second.column = typeDecl->loc.first_column;
         return;
     }
 
@@ -203,8 +206,7 @@ void SemanticAnalyzer::DeclareGlobals(ProgramNode* root) {
     // проходимся по forward объявлениям без определений
     for (auto it = SemanticTables::functions.begin(); it != SemanticTables::functions.end(); ++it) {
         if (!it->second.hasBody) {
-            // TODO: положение
-            Console::Error(0, "Подпрограмма " + it->first + " объявлена как forward, но не определена");
+            Console::Error(it->second.line, it->second.column, "Подпрограмма " + it->first + " объявлена как forward, но не определена");
         }
     }
 }
@@ -423,6 +425,8 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
 
     FunctionInfo info;
     info.name = sub->nameParts[0];
+    info.line = subDecl->loc.first_line;
+    info.column = subDecl->loc.first_column;
     if (sub->body != nullptr) {
         info.hasBody = true;
         info.node = sub;
@@ -529,14 +533,12 @@ void SemanticAnalyzer::LinkParent(ClassInfo& classInfo) {
 
     auto found = SemanticTables::classes.find(classInfo.parentName);
     if (found == SemanticTables::classes.end()) { // такого класса нет
-        // TODO: положение
-        Console::Error(0, "Родительский класс '" + classInfo.parentName + "' не найден");
+        Console::Error(classInfo.line, classInfo.column, "Родительский класс '" + classInfo.parentName + "' не найден");
         return;
     }
 
     if (!found->second.isMembersDeclared) { // класс есть, но объявлен ниже
-        // TODO: положение
-        Console::Error(0, "Родительский класс '" + classInfo.parentName + "' должен быть объявлен раньше");
+        Console::Error(classInfo.line, classInfo.column, "Родительский класс '" + classInfo.parentName + "' должен быть объявлен раньше");
         return;
     }
 
@@ -564,15 +566,15 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
 
         // поле уже есть у предка
         if (classInfo.parent != nullptr && classInfo.parent->FindField(names[i]) != nullptr) {
-            Console::Error(0, "Поле '" + names[i] + "' уже объявлено в родительском классе");
+            Console::Error(typeNode->loc.first_line, typeNode->loc.first_column, "Поле '" + names[i] + "' уже объявлено в родительском классе");
             return;
         }
         if (classInfo.parent != nullptr && classInfo.parent->FindMethod(names[i]) != nullptr) { // имя занято методом предка
-            Console::Error(0, "Имя поля '" + names[i] + "' уже занято методом родительского класса");
+            Console::Error(typeNode->loc.first_line, typeNode->loc.first_column, "Имя поля '" + names[i] + "' уже занято методом родительского класса");
             return;
         }
         if (classInfo.parent == nullptr && names[i] == "create") { // конфликт с Create от TObject
-            Console::Error(0, "Имя поля 'create' занято конструктором по умолчанию");
+            Console::Error(typeNode->loc.first_line, typeNode->loc.first_column, "Имя поля 'create' занято конструктором по умолчанию");
             return;
         }
 
@@ -609,6 +611,8 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
 
     FunctionInfo method;
     method.name = sub->nameParts[0];
+    method.line = sub->loc.first_line;
+    method.column = sub->loc.first_column;
     if (!ReadSignature(sub, method)) return;
     if (!ReadMethodModifiers(sub, method)) return;
 
@@ -628,19 +632,19 @@ void SemanticAnalyzer::DeclareMethod(ClassInfo& classInfo, SubroutineNode* sub) 
     if (!isConstructorOrDestructor) {
         if (inherited != nullptr) {
             if (!method.isOverride) { // TODO warning
-                Console::Error(0, "Метод '" + method.name + "' уже есть у предка, нужен override");
+                Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + method.name + "' уже есть у предка, нужен override");
                 return;
             }
             if (!inherited->isVirtual) {
-                Console::Error(0, "Метод '" + method.name + "' у предка не virtual, переопределить его нельзя");
+                Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + method.name + "' у предка не virtual, переопределить его нельзя");
                 return;
             }
             if (!inherited->SameSignature(method)) {
-                Console::Error(0, "Сигнатура метода '" + method.name + "' не совпадает с методом предка");
+                Console::Error(sub->loc.first_line, sub->loc.first_column, "Сигнатура метода '" + method.name + "' не совпадает с методом предка");
                 return;
             }
         } else if (method.isOverride) {
-            Console::Error(0, "Метод '" + method.name + "' помечен override, но у предков такого метода нет");
+            Console::Error(sub->loc.first_line, sub->loc.first_column, "Метод '" + method.name + "' помечен override, но у предков такого метода нет");
             return;
         }
     }
@@ -742,8 +746,7 @@ void SemanticAnalyzer::CheckMethodsImplemented() {
         for (int i = 0; i < classInfo.methods.size(); i++) {
             FunctionInfo& method = classInfo.methods[i];
             if (!method.isAbstract && !method.hasBody) {
-                // TODO: положение
-                Console::Error(0, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
+                Console::Error(method.line, method.column, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
             }
         }
     }
@@ -823,20 +826,23 @@ void SemanticAnalyzer::AnalyzeSubroutine(SubroutineNode* sub) {
     currentFunction = info;
     info->locals.clear();
 
+    int line = sub->loc.first_line;
+    int column = sub->loc.first_column;
+
     // У метода в нулевом слоте лежит Self
     if (owner != nullptr) {
-        AddLocal("self", DataType::Class(owner->name), ENUM_PASS_VALUE, true);
+        AddLocal("self", DataType::Class(owner->name), ENUM_PASS_VALUE, true, line, column);
     }
 
     // Параметры
     for (int i = 0; i < info->params.size(); i++) {
         ParamInfo& param = info->params[i];
-        if (!AddLocal(param.name, param.type, param.mode, true)) return;
+        if (!AddLocal(param.name, param.type, param.mode, true, line, column)) return;
     }
 
     // Результат функции (Result)
     if (info->kind == ENUM_KIND_FUNCTION) {
-        if (!AddLocal("result", info->returnType, ENUM_PASS_VALUE, false)) return;
+        if (!AddLocal("result", info->returnType, ENUM_PASS_VALUE, false, line, column)) return;
     }
 
     // Переменные из раздела var тела
@@ -848,9 +854,9 @@ void SemanticAnalyzer::AnalyzeSubroutine(SubroutineNode* sub) {
 }
 
 // Добавляет локальную переменную
-bool SemanticAnalyzer::AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam) {
+bool SemanticAnalyzer::AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam, int line, int column) {
     if (currentFunction->FindLocal(name) != nullptr) {
-        Console::Error(0, "Идентификатор '" + name + "' уже объявлен в подпрограмме");
+        Console::Error(line, column, "Идентификатор '" + name + "' уже объявлен в подпрограмме");
         return false;
     }
 
@@ -886,7 +892,7 @@ void SemanticAnalyzer::DeclareLocalVariable(DeclNode* varDecl) {
 
     // Перебираем все имена в объявлении
     for (int i = 0; i < varDecl->varNames.size(); i++) {
-        if (!AddLocal(varDecl->varNames[i], type, ENUM_PASS_VALUE, false)) return;
+        if (!AddLocal(varDecl->varNames[i], type, ENUM_PASS_VALUE, false, varDecl->loc.first_line, varDecl->loc.first_column)) return;
     }
 }
 

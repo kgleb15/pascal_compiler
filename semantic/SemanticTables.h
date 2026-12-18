@@ -71,6 +71,8 @@ enum SubroutineKind {
 // Подпрограмма
 struct FunctionInfo {
     std::string name;
+    int line = 0;       // положение объявления (для ошибок)
+    int column = 0;
     DataType returnType;    // voi у процедуры
     std::vector<ParamInfo> params;
     bool hasBody = false;   // тело уже встретилось
@@ -116,6 +118,8 @@ struct FunctionInfo {
 struct ClassInfo {
     std::string name;
     std::string parentName;   // родитель
+    int line = 0;       // положение объявления (для ошибок)
+    int column = 0;
     ClassInfo* parent = nullptr;    // ссылка на родителя
     bool isMembersDeclared = false; // поля и методы класса уже разобраны
     bool isDefined = false;   // false для forward объявлений

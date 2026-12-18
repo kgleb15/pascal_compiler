@@ -52,7 +52,7 @@ private:
     static void AnalyzeBodies(ProgramNode* root);
     static void AnalyzeSubroutine(SubroutineNode* sub);
     static FunctionInfo* FindFunctionInfo(SubroutineNode* sub, ClassInfo*& owner);
-    static bool AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam);
+    static bool AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam, int line, int column);
     static void DeclareLocals(DeclNode* decls);
     static void DeclareLocalVariable(DeclNode* varDecl);
 
