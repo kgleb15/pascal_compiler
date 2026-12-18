@@ -2,6 +2,7 @@
 #define PASCAL_COMPILER_SEMANTICANALYZER_H
 #include <string>
 #include "DataType.h"
+#include "SemanticTables.h"
 
 struct ClassInfo;
 class SubroutineNode;
@@ -47,7 +48,20 @@ private:
     static void BindMethodBody(SubroutineNode* sub);
     static void CheckMethodsImplemented();
 
+    // Четвертый проход: тела подпрограмм и методов
+    static void AnalyzeBodies(ProgramNode* root);
+    static void AnalyzeSubroutine(SubroutineNode* sub);
+    static FunctionInfo* FindFunctionInfo(SubroutineNode* sub, ClassInfo*& owner);
+    static bool AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam);
+    static void DeclareLocals(DeclNode* decls);
+    static void DeclareLocalVariable(DeclNode* varDecl);
 
+
+    // Контекст: что разбираем сейчас
+    inline static ClassInfo* currentClass = nullptr;        // класс (null вне метода)
+    inline static FunctionInfo* currentFunction = nullptr;  // подпрограмма (null в главном блоке)
+
+    
 
     // Определение типа по узлу дерева
     static bool ResolveType(TypeNode* type, DataType& result);

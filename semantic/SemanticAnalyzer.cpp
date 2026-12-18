@@ -1,4 +1,7 @@
 #include "SemanticAnalyzer.h"
+
+#include <iostream>
+
 #include "core/Console.h"
 #include "ast/ProgramNode.h"
 #include "ast/BlockNode.h"
@@ -24,6 +27,10 @@ void SemanticAnalyzer::Analyze(ProgramNode* root) {
 
     DeclareGlobals(root);
     if (Console::HasErrors()) return;
+
+    AnalyzeBodies(root);
+    if (Console::HasErrors()) return;
+
     // ...
 }
 
@@ -774,4 +781,111 @@ void SemanticAnalyzer::DeclareGeneratedConstructors(ClassInfo& classInfo) {
         }
     }
 }
+
+
+
+
+// Проход с разбором тел подпрограмм, методов и главного блока
+void SemanticAnalyzer::AnalyzeBodies(ProgramNode* root) {
+    DeclNode* decls = root->block->declarations;
+
+    // Идем по объявлениям в порядке текста программы
+    if (decls) {
+        for (int i = 0; i < decls->items.size(); i++) {
+            DeclNode* item = decls->items[i];
+            if (item->nodeType == ENUM_DECL_SUBROUTINE && item->subroutine->body != nullptr) {
+                AnalyzeSubroutine(item->subroutine);
+            }
+        }
+    }
+
+    // Главный блок: его переменные глобальные, локальных нет
+    currentClass = nullptr;
+    currentFunction = nullptr;
+}
+
+// Находит запись таблицы для подпрограммы (и класс если это реализация метода)
+FunctionInfo* SemanticAnalyzer::FindFunctionInfo(SubroutineNode* sub, ClassInfo*& owner) {
+    owner = nullptr;
+    if (sub->nameParts.size() == 2) { // если метод
+        owner = &SemanticTables::classes.at(sub->nameParts[0]);
+        return owner->FindOwnMethod(sub->nameParts[1]);
+    }
+    return &SemanticTables::functions.at(sub->nameParts[0]);
+}
+
+// Разбирает одну подпрограмму (заполняет таблицу локальных переменных)
+void SemanticAnalyzer::AnalyzeSubroutine(SubroutineNode* sub) {
+    ClassInfo* owner = nullptr;
+    FunctionInfo* info = FindFunctionInfo(sub, owner);
+
+    currentClass = owner;
+    currentFunction = info;
+    info->locals.clear();
+
+    // У метода в нулевом слоте лежит Self
+    if (owner != nullptr) {
+        AddLocal("self", DataType::Class(owner->name), ENUM_PASS_VALUE, true);
+    }
+
+    // Параметры
+    for (int i = 0; i < info->params.size(); i++) {
+        ParamInfo& param = info->params[i];
+        if (!AddLocal(param.name, param.type, param.mode, true)) return;
+    }
+
+    // Результат функции (Result)
+    if (info->kind == ENUM_KIND_FUNCTION) {
+        if (!AddLocal("result", info->returnType, ENUM_PASS_VALUE, false)) return;
+    }
+
+    // Переменные из раздела var тела
+    DeclareLocals(sub->body->declarations);
+
+    // TODO разбор операторов тела
+}
+
+// Добавляет локальную переменную
+bool SemanticAnalyzer::AddLocal(const std::string& name, const DataType& type, PassMode mode, bool isParam) {
+    if (currentFunction->FindLocal(name) != nullptr) {
+        Console::Error(0, "Идентификатор '" + name + "' уже объявлен в подпрограмме");
+        return false;
+    }
+
+    LocalInfo local;
+    local.name = name;
+    local.type = type;
+    local.mode = mode;
+    local.isParam = isParam;
+    local.slot = currentFunction->locals.size();
+    currentFunction->locals.push_back(local);
+    return true;
+}
+
+// Разбирает объявления внутри подпрограммы
+void SemanticAnalyzer::DeclareLocals(DeclNode* decls) {
+    if (!decls) return;
+
+    for (int i = 0; i < decls->items.size(); i++) {
+        DeclNode* section = decls->items[i];
+        if (section->nodeType == ENUM_DECL_VAR_SECTION) {
+            for (int j = 0; j < section->items.size(); j++) {
+                DeclareLocalVariable(section->items[j]);
+            }
+        } else {
+            // TODO доделать или не поддерживаем
+        }
+    }
+}
+
+void SemanticAnalyzer::DeclareLocalVariable(DeclNode* varDecl) {
+    DataType type; // Тип локалки
+    if (!ResolveType(varDecl->declType, type)) return;
+
+    // Перебираем все имена в объявлении
+    for (int i = 0; i < varDecl->varNames.size(); i++) {
+        if (!AddLocal(varDecl->varNames[i], type, ENUM_PASS_VALUE, false)) return;
+    }
+}
+
 

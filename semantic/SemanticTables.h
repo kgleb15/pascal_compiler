@@ -51,6 +51,15 @@ struct ParamInfo {
     ExprNode* defaultValue = nullptr; // значение по умолчанию - nullptr если не задано
 };
 
+// Локальная переменная подпрограммы (self, параметр, result...)
+struct LocalInfo {
+    std::string name;
+    DataType type;
+    int slot = 0;                       // номер в локальных переменных JVM
+    PassMode mode = ENUM_PASS_VALUE;    // способ передачи (для параметров)
+    bool isParam = false;
+};
+
 // Вид подпрограммы
 enum SubroutineKind {
     ENUM_KIND_PROCEDURE,
@@ -72,6 +81,8 @@ struct FunctionInfo {
     bool isGenerated = false; // Создан по умолчанию (конструктор)
     SubroutineNode* node = nullptr; // реализация подпрограммы с телом (null пока тела нет)
 
+    std::vector<LocalInfo> locals;  // таблица локальных переменных
+
     // Совпадают ли сигнатуры
     bool SameSignature(const FunctionInfo& other) const {
         if (returnType != other.returnType) return false;
@@ -90,6 +101,14 @@ struct FunctionInfo {
             if (params[i].name != other.params[i].name) return false;
         }
         return true;
+    }
+
+    // Находит локальную переменную по имени
+    LocalInfo* FindLocal(const std::string& localName) {
+        for (int i = 0; i < locals.size(); i++) {
+            if (locals[i].name == localName) return &locals[i];
+        }
+        return nullptr;
     }
 };
 
