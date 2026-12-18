@@ -503,6 +503,7 @@ void SemanticAnalyzer::DeclareClassMembers(const std::string& className, TypeNod
         // TODO
     }
 
+    DeclareGeneratedConstructors(classInfo); // добавляем конструкторы, которые создает компилятор
     classInfo.isMembersDeclared = true; // теперь от класса можно наследоваться
 }
 
@@ -716,6 +717,39 @@ void SemanticAnalyzer::CheckMethodsImplemented() {
                 // TODO: положение
                 Console::Error(0, "Метод '" + classInfo.name + "." + method.name + "' объявлен, но не реализован");
             }
+        }
+    }
+}
+
+// Добавляет конструкторы, которые есть у класса по умолчанию
+void SemanticAnalyzer::DeclareGeneratedConstructors(ClassInfo& classInfo) {
+    // Корневой класс - единственный унаследованный конструктор - Create без параметров
+    if (classInfo.parent == nullptr) {
+        // Есть метод или поле с именем create
+        if (classInfo.FindOwnMethod("create") != nullptr || classInfo.FindOwnField("create") != nullptr) return;
+
+        FunctionInfo constructor;
+        constructor.name = "create";
+        constructor.kind = ENUM_KIND_CONSTRUCTOR;
+        constructor.returnType = DataType::Void();
+        constructor.hasBody = true;
+        constructor.isGenerated = true;
+        classInfo.methods.push_back(constructor);
+        return;
+    }
+
+    // Потомок - копируем конструкторы родителя, имена которых класс сам не объявил
+    ClassInfo* parent = classInfo.parent;
+    for (int i = 0; i < parent->methods.size(); i++) {
+        FunctionInfo& parentMethod = parent->methods[i];
+        if (parentMethod.kind == ENUM_KIND_CONSTRUCTOR) {
+            // Имя закрыто собственным методом или полем класса
+            if (classInfo.FindOwnMethod(parentMethod.name) != nullptr || classInfo.FindOwnField(parentMethod.name) != nullptr) return;
+
+            FunctionInfo copy = parentMethod;   // копируем с тем же именем и теми же параметрами
+            copy.hasBody = true;
+            copy.isGenerated = true;
+            classInfo.methods.push_back(copy);
         }
     }
 }

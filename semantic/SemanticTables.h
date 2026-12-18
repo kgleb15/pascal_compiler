@@ -68,6 +68,7 @@ struct FunctionInfo {
     bool isVirtual = false;     // только для методов
     bool isOverride = false;
     bool isAbstract = false;
+    bool isGenerated = false; // Создан по умолчанию (конструктор)
 
     // Совпадают ли сигнатуры
     bool SameSignature(const FunctionInfo& other) const {
