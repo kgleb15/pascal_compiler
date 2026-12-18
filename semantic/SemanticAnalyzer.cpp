@@ -774,13 +774,13 @@ void SemanticAnalyzer::DeclareGeneratedConstructors(ClassInfo& classInfo) {
     for (int i = 0; i < parent->methods.size(); i++) {
         FunctionInfo& parentMethod = parent->methods[i];
         if (parentMethod.kind == ENUM_KIND_CONSTRUCTOR) {
-            // Имя закрыто собственным методом или полем класса
-            if (classInfo.FindOwnMethod(parentMethod.name) != nullptr || classInfo.FindOwnField(parentMethod.name) != nullptr) return;
-
-            FunctionInfo copy = parentMethod;   // копируем с тем же именем и теми же параметрами
-            copy.hasBody = true;
-            copy.isGenerated = true;
-            classInfo.methods.push_back(copy);
+            // Имя не закрыто собственным методом или полем класса
+            if (classInfo.FindOwnMethod(parentMethod.name) == nullptr && classInfo.FindOwnField(parentMethod.name) == nullptr) {
+                FunctionInfo copy = parentMethod;   // копируем с тем же именем и теми же параметрами
+                copy.hasBody = true;
+                copy.isGenerated = true;
+                classInfo.methods.push_back(copy);
+            }
         }
     }
 }
