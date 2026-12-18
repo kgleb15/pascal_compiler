@@ -552,6 +552,14 @@ void SemanticAnalyzer::DeclareField(ClassInfo& classInfo, const std::vector<std:
             Console::Error(0, "Поле '" + names[i] + "' уже объявлено в родительском классе");
             return;
         }
+        if (classInfo.parent != nullptr && classInfo.parent->FindMethod(names[i]) != nullptr) { // имя занято методом предка
+            Console::Error(0, "Имя поля '" + names[i] + "' уже занято методом родительского класса");
+            return;
+        }
+        if (classInfo.parent == nullptr && names[i] == "create") { // конфликт с Create от TObject
+            Console::Error(0, "Имя поля 'create' занято конструктором по умолчанию");
+            return;
+        }
 
         VariableInfo field;
         field.name = names[i];
