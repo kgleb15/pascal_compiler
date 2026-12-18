@@ -416,7 +416,10 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
 
     FunctionInfo info;
     info.name = sub->nameParts[0];
-    if (sub->body != nullptr) info.hasBody = sub->body;
+    if (sub->body != nullptr) {
+        info.hasBody = true;
+        info.node = sub;
+    }
 
     // Тип результата и параметры
     if (!ReadSignature(sub, info)) return;
@@ -443,6 +446,7 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
         return;
     }
     previous.hasBody = true;
+    previous.node = sub;
 }
 
 // Читает параметры подпрограммы
@@ -713,6 +717,7 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     }
 
     declared->hasBody = true;
+    declared->node = sub;
 }
 
 // Проверяет, что у всех неабстрактных методов есть телоээээ

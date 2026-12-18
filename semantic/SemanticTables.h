@@ -6,6 +6,7 @@
 #include "DataType.h"
 
 class ExprNode;
+class SubroutineNode;
 
 // Переменная
 struct VariableInfo {
@@ -69,6 +70,7 @@ struct FunctionInfo {
     bool isOverride = false;
     bool isAbstract = false;
     bool isGenerated = false; // Создан по умолчанию (конструктор)
+    SubroutineNode* node = nullptr; // реализация подпрограммы с телом (null пока тела нет)
 
     // Совпадают ли сигнатуры
     bool SameSignature(const FunctionInfo& other) const {
