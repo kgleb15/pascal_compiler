@@ -842,6 +842,8 @@ void SemanticAnalyzer::AnalyzeSubroutine(SubroutineNode* sub) {
     // Переменные из раздела var тела
     DeclareLocals(sub->body->declarations);
 
+    PrintLocals(sub, *info, owner);
+
     // TODO разбор операторов тела
 }
 
@@ -885,6 +887,15 @@ void SemanticAnalyzer::DeclareLocalVariable(DeclNode* varDecl) {
     // Перебираем все имена в объявлении
     for (int i = 0; i < varDecl->varNames.size(); i++) {
         if (!AddLocal(varDecl->varNames[i], type, ENUM_PASS_VALUE, false)) return;
+    }
+}
+
+void SemanticAnalyzer::PrintLocals(SubroutineNode* sub, FunctionInfo& info, ClassInfo* owner) {
+    std::string title = (owner != nullptr) ? owner->name + "." + info.name : info.name;
+    std::cout << "Локальные переменные " << title << ":" << std::endl;
+    for (int i = 0; i < info.locals.size(); i++) {
+        LocalInfo& local = info.locals[i];
+        std::cout << "  [" << local.slot << "] " << local.name << " : " << local.type.ToString() << std::endl;
     }
 }
 

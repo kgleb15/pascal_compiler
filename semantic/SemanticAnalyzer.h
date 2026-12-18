@@ -56,6 +56,7 @@ private:
     static void DeclareLocals(DeclNode* decls);
     static void DeclareLocalVariable(DeclNode* varDecl);
 
+    static void PrintLocals(SubroutineNode* sub, FunctionInfo& info, ClassInfo* owner);
 
     // Контекст: что разбираем сейчас
     inline static ClassInfo* currentClass = nullptr;        // класс (null вне метода)
