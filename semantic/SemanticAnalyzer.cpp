@@ -445,6 +445,10 @@ void SemanticAnalyzer::DeclareSubroutine(DeclNode* subDecl) {
         Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Заголовок '" + info.name + "' не совпадает с forward-объявлением");
         return;
     }
+    if (!previous.SameParamNames(info)) { // Имена параметров должны совпадать
+        Console::Error(subDecl->loc.first_line, subDecl->loc.first_column, "Имена параметров '" + info.name + "' не совпадают с forward-объявлением");
+        return;
+    }
     previous.hasBody = true;
     previous.node = sub;
 }
@@ -705,6 +709,10 @@ void SemanticAnalyzer::BindMethodBody(SubroutineNode* sub) {
     }
     if (!declared->SameSignature(impl)) {
         Console::Error(sub->loc.first_line, sub->loc.first_column, "Заголовок метода '" + methodName + "' не совпадает с объявлением в классе");
+        return;
+    }
+    if (!declared->SameParamNames(impl)) {
+        Console::Error(sub->loc.first_line, sub->loc.first_column, "Имена параметров метода '" + methodName + "' не совпадают с объявлением в классе");
         return;
     }
     if (declared->isAbstract) {

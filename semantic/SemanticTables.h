@@ -82,6 +82,15 @@ struct FunctionInfo {
         }
         return true;
     }
+
+    // Имена параметров совпадают
+    bool SameParamNames(const FunctionInfo& other) const {
+        if (params.size() != other.params.size()) return false;
+        for (int i = 0; i < params.size(); i++) {
+            if (params[i].name != other.params[i].name) return false;
+        }
+        return true;
+    }
 };
 
 // Информация о классе
